@@ -19,8 +19,7 @@
   --void: #05030a;
 }
 
-html,
-body {
+html, body {
   height: 100%;
   margin: 0;
 }
@@ -59,7 +58,7 @@ canvas#c {
 
 #glyphs.awake span {
   color: #ffd27a;
-  opacity: 0.45 !important;
+  opacity: .45 !important;
 }
 
 @keyframes drift {
@@ -83,7 +82,7 @@ canvas#c {
   font-size: 22px;
   color: var(--dim);
   pointer-events: none;
-  transition: opacity 0.6s;
+  transition: opacity .6s;
 }
 
 #boot {
@@ -98,7 +97,7 @@ canvas#c {
   color: #1a0f08;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s;
+  transition: opacity .5s;
   font-size: 34px;
 }
 
@@ -129,4 +128,47 @@ canvas#c {
   place-items: center;
   color: var(--dim);
   font-size: 24px;
+}
+
+#title {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(7vh + env(safe-area-inset-top, 0px));
+  text-align: center;
+  pointer-events: none;
+  transition: opacity .6s;
+}
+
+#title h1 {
+  margin: 0;
+  font-family: "Major Mono Display", monospace;
+  font-weight: 400;
+  font-size: clamp(34px, 6vw, 72px);
+  letter-spacing: .08em;
+  color: #f2b37c;
+  text-shadow: 0 0 24px #f2b37c55;
+}
+
+#title p {
+  margin: .2em 0 0;
+  font-size: 20px;
+  color: var(--dim);
+}
+
+#snd {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  font: inherit;
+  font-size: 20px;
+  background: none;
+  border: 1px solid #8a809555;
+  color: var(--dim);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+#snd:focus-visible {
+  outline: 2px solid #f2b37c;
 }

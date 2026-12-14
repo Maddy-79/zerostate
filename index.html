@@ -3,14 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Quantum Retro Computer</title>
-  <meta name="claude:search" content="A game-style start screen with a small, slightly worn retro computer floating in a dark void among faint drifting alien glyphs. Its screen has a pixel face that watches the cursor, blinks and sometimes stares. Drag to spin it around, turn the knob to retune the screen, press the copper button to split the face into a superposition, find a hidden button on the back, and click the screen to boot into the desktop.">
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <title>Ketbox by Zero State</title>
+  <meta name="claude:search" content="Ketbox, a game-style start screen with ambient space sound and a small, slightly worn retro computer floating in a dark void among faint drifting alien glyphs. Its screen has a pixel face that watches the cursor, blinks and sometimes stares. Drag to spin it around, turn the knob to retune the screen, press the copper button to split the face into a superposition, find a hidden button on the back, and click the screen to boot into the desktop.">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Major+Mono+Display&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="glyphs" aria-hidden="true"></div>
   <canvas id="c" tabindex="0" aria-label="Floating retro computer. Drag to turn it. Click its screen to start."></canvas>
+  <header id="title">
+    <h1>ketbox</h1>
+    <p>a zero state machine</p>
+  </header>
+  <button id="snd" aria-pressed="false">sound off</button>
   <div id="load">waking up…</div>
   <p id="hint">Click the screen to start. Drag to look around it.</p>
   <div id="boot" role="dialog" aria-label="Desktop">
@@ -21,6 +26,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="app.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
