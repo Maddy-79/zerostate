@@ -115,7 +115,7 @@ function act(o){if(!o||booting||peek.classList.contains('on'))return;
   if(o===button){press=1;superT=1.4;sfx('super');decode();}
   if(o===secret){sPress=1;sfx('secret');unlocked=!unlocked;OS.secret(unlocked);rip();gw.classList.toggle('awake',unlocked);mode=unlocked?'secret':'stare';modeT=unlocked?0:1.2;
     document.getElementById('hint').textContent=unlocked?'Something woke up.':'Click the screen to start.';}}
-window.KB_back=document.getElementById('back').onclick=()=>{OS.hide();document.getElementById('boot').classList.remove('on');booting=0;mode=unlocked?'secret':'normal';};
+window.KB_back=document.getElementById('back').onclick=()=>{OS.hide();document.getElementById('boot').classList.remove('on');booting=0;bootT=0;mode=unlocked?'secret':'normal';last=performance.now();requestAnimationFrame(loop);};
 const peek=document.getElementById('peek'),hintEl=document.getElementById('hint'),titleEl=document.getElementById('title'),sndBtn=document.getElementById('snd');
 let AC,master,echo,muted=false;
 function startAudio(){if(AC||muted)return;AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);master.gain.linearRampToValueAtTime(0.5,AC.currentTime+3);
@@ -145,7 +145,7 @@ sndBtn.onclick=()=>{if(AC){muted=!muted;master.gain.setTargetAtTime(muted?0:0.5,
 function size(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<0.8?48:30;C.updateProjectionMatrix();}
 addEventListener('resize',size);size();
 let last=performance.now(),fr=0,idle=0,drift=0;const tv=new THREE.Vector3();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,0.05),t=now/1000;last=now;if(!screen)return;
+function loop(now){if(OS.open&&bootT>2.1)return;requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,0.05),t=now/1000;last=now;if(!screen)return;
   look.x+=(mouse.x-look.x)*0.08;look.y+=(mouse.y-look.y)*0.08;
   // light rides the pointer just in front of the computer; drifts slowly when the mouse rests
   idle+=dt;if(idle>3){drift+=dt*0.3;tv.set(0.11*Math.cos(drift),0.03+0.04*Math.sin(drift*1.6),0.075);}
@@ -168,6 +168,6 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
     document.documentElement.style.setProperty('--scr',unlocked?'#ffd27a':COLS[col]);if(k>=1&&!OS.open)OS.show();}
   else C.position.z+=(CZ-C.position.z)*0.1;
   hintEl.style.opacity=titleEl.style.opacity=booting?0:1;
-  fr^=1;if(fr)draw(t);if(!(booting&&bootT>1.6))R.render(S,C);}
+  fr^=1;if(!OS.open&&fr)draw(t);if(!(booting&&bootT>2.05))R.render(S,C);}
 requestAnimationFrame(loop);
 

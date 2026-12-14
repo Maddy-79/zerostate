@@ -1,6 +1,8 @@
 (()=>{
 // ---------- tiny state-vector engine (3 qubits, big-endian; swap in your team's engine later) ----------
 let noise=0,gold=false,osOn=false,raf=0;
+const predecode=src=>{const i=new Image();i.src=src;if(i.decode)i.decode().catch(()=>{});};
+(window.requestIdleCallback||setTimeout)(()=>predecode('assets/wp1.jpg'),400);
 const N=3,S=Math.SQRT1_2,G={H:[S,0,S,0,S,0,-S,0],X:[0,0,1,0,1,0,0,0],Z:[1,0,0,0,0,0,-1,0],S:[1,0,0,0,0,0,0,1],T:[1,0,0,0,0,0,S,S]};
 function run(grid){const re=new Float64Array(8),im=new Float64Array(8);re[0]=1;
  for(let c=0;c<6;c++)for(let q=0;q<N;q++){const g=grid[q][c];if(!g)continue;
@@ -111,6 +113,6 @@ window.OS={open:false,
  show(){const o=document.getElementById('os');o.hidden=false;requestAnimationFrame(()=>o.classList.add('on'));this.open=osOn=true;sizeR();if(!raf)raf=requestAnimationFrame(tick);
   if(gold)say('The relic is awake. Your measurements feel… less certain.','Something woke up.');},
  hide(){const o=document.getElementById('os');o.classList.remove('on');this.open=osOn=false;setTimeout(()=>{if(!this.open)o.hidden=true;},600);},
- secret(on){gold=on;noise=on?0.05:0;if(!on&&wins.relic){wins.relic.remove();delete wins.relic;syncTasks();}drawIcons();document.getElementById('os').classList.toggle('relic',on);}};
+ secret(on){if(on)predecode('assets/wp2.jpg');gold=on;noise=on?0.05:0;if(!on&&wins.relic){wins.relic.remove();delete wins.relic;syncTasks();}drawIcons();document.getElementById('os').classList.toggle('relic',on);}};
 document.getElementById('osoff').onclick=()=>window.KB_back&&window.KB_back();
 })();
