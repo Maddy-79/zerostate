@@ -111,12 +111,10 @@ export const TOUR_STEPS = [
   },
 ];
 
-// Algorithmic analyzer that reads the user's unique circuit & statevector and teaches why the outcome occurred
 export function analyzeUniqueCircuit(grid, simResult) {
   const numQubits = grid.length;
   const numSteps = grid[0].length;
 
-  // 1. Trace gates in chronological order (column by column)
   const timeline = [];
   const gateCounts = {};
   let hasCNOT = false;
@@ -149,26 +147,26 @@ export function analyzeUniqueCircuit(grid, simResult) {
     };
   }
 
-  // 2. Check entanglement via reduced Bloch sphere radius for each qubit
   const entangledQubits = [];
   for (let q = 0; q < numQubits; q++) {
     const b = getBlochVector(simResult.re, simResult.im, q, numQubits);
     if (b.isEntangled) entangledQubits.push(`q${q}`);
   }
 
-  // 3. Build Dirac ket expression from non-zero basis states
   const active = simResult.basis.filter((s) => s.p > 1e-5);
   const ketTerms = active.slice(0, 4).map((s) => {
     const amp = Math.sqrt(s.p).toFixed(2);
     const sign = s.re < -1e-4 ? "-" : "";
     return `${sign}${amp}|${s.k}⟩`;
   });
-  const ketEquation = ketTerms.join(" + ").replace(/\+ -/g, "- ") + (active.length > 4 ? " + …" : "");
+  const ketEquation =
+    ketTerms.join(" + ").replace(/\+ -/g, "- ") + (active.length > 4 ? " + …" : "");
 
-  // 4. Diagnose physical mechanism (Entanglement vs Interference vs Superposition vs Deterministic)
   let mechanism = "";
   if (entangledQubits.length > 0) {
-    mechanism = `Entanglement detected between ${entangledQubits.join(" & ")}! Because CNOT linked their states, measuring one qubit immediately collapses the other's outcome.`;
+    mechanism = `Entanglement detected between ${entangledQubits.join(
+      " & "
+    )}! Because CNOT linked their states, measuring one qubit immediately collapses the other's outcome.`;
   } else if (active.length === 1 && (gateCounts.H || 0) >= 2) {
     mechanism = `Constructive & destructive interference! Multiple Hadamard/phase operations cancelled out every other path, concentrating 100% probability onto |${active[0].k}⟩.`;
   } else if (active.length === 1) {

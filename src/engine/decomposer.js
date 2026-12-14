@@ -1,6 +1,3 @@
-// Z-Y-Z Euler Decomposition of standard and parameterized single-qubit gates
-// U = exp(i * alpha) * Rz(beta) * Ry(gamma) * Rz(delta)
-
 export function decomposeGate(gate, theta = Math.PI / 2) {
   const fmt = (rad) => {
     const deg = Math.round((rad * 180) / Math.PI);
@@ -46,7 +43,7 @@ export function decomposeGate(gate, theta = Math.PI / 2) {
       delta: 0,
       nativeSteps: ["Rz(180°)"],
       explanation:
-        "Pauli-Z is already a native virtual-Z gate on superconducting hardware: a 180° phase shift around the Z-axis.",
+        "Pauli-Z is a 180° rotation around the Z-axis, flipping the sign of |1⟩ without changing computational basis probabilities.",
     },
     S: {
       name: "Phase Gate (S)",
@@ -55,8 +52,7 @@ export function decomposeGate(gate, theta = Math.PI / 2) {
       gamma: 0,
       delta: 0,
       nativeSteps: ["Rz(90°)"],
-      explanation:
-        "S applies a quarter-turn (90°) phase shift around the Z-axis.",
+      explanation: "S applies a quarter-turn (90°) phase shift around the Z-axis.",
     },
     T: {
       name: "π/8 Gate (T)",
@@ -65,8 +61,7 @@ export function decomposeGate(gate, theta = Math.PI / 2) {
       gamma: 0,
       delta: 0,
       nativeSteps: ["Rz(45°)"],
-      explanation:
-        "T applies an eighth-turn (45°) phase rotation around the Z-axis.",
+      explanation: "T applies an eighth-turn (45°) phase rotation around the Z-axis.",
     },
     Rx: {
       name: `Rx(${fmt(theta)})`,
@@ -85,8 +80,7 @@ export function decomposeGate(gate, theta = Math.PI / 2) {
       gamma: theta,
       delta: 0,
       nativeSteps: [`Ry(${fmt(theta)})`],
-      explanation:
-        "Ry(θ) is a native pulse rotation directly supported by hardware basis sets.",
+      explanation: "Ry(θ) is a native rotation directly supported by hardware basis sets.",
     },
     Rz: {
       name: `Rz(${fmt(theta)})`,
@@ -95,8 +89,7 @@ export function decomposeGate(gate, theta = Math.PI / 2) {
       gamma: 0,
       delta: 0,
       nativeSteps: [`Rz(${fmt(theta)})`],
-      explanation:
-        "Rz(θ) is executed in software/microwave frame tracking with zero physical gate error.",
+      explanation: "Rz(θ) rotates phase around the Z-axis.",
     },
   };
 

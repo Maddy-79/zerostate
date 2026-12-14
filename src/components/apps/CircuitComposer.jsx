@@ -18,7 +18,6 @@ export default function CircuitComposer({
   const handleCellClick = (q, c) => {
     const next = grid.map((row) => [...row]);
 
-    // If the slot already has a gate, remove it
     if (next[q][c]) {
       const old = next[q][c];
       next[q][c] = null;
@@ -30,7 +29,6 @@ export default function CircuitComposer({
 
     if (!selectedGate) return;
 
-    // Place a CNOT gate and tell Qlippy about "CX"
     if (selectedGate === "CX") {
       const targ = cnotTarget === q ? (q + 1) % 3 : cnotTarget;
       if (next[targ][c]) next[targ][c] = null;
@@ -38,7 +36,6 @@ export default function CircuitComposer({
       next[targ][c] = { type: "TARGET", ctrl: q };
       setGrid(next, "CX");
     } else {
-      // Place a single-qubit gate and tell Qlippy about selectedGate
       next[q][c] = {
         type: selectedGate,
         theta: isParamGate ? theta : undefined,

@@ -1,6 +1,3 @@
-// Big-Endian 3-qubit state-vector engine (|q0 q1 q2>)
-// Supports H, X, Y, Z, S, T, Rx(theta), Ry(theta), Rz(theta), and arbitrary CNOT(ctrl, targ)
-
 const SQRT1_2 = Math.SQRT1_2;
 
 export function getGateMatrix(gate, theta = Math.PI / 2) {
@@ -69,8 +66,10 @@ export function simulateCircuit(grid, numQubits = 3) {
       for (let i = 0; i < dim; i++) {
         if ((i & bit) === 0) {
           const j = i | bit;
-          const ar = re[i], ai = im[i];
-          const br = re[j], bi = im[j];
+          const ar = re[i],
+            ai = im[i];
+          const br = re[j],
+            bi = im[j];
 
           re[i] = m[0] * ar - m[1] * ai + m[2] * br - m[3] * bi;
           im[i] = m[0] * ai + m[1] * ar + m[2] * bi + m[3] * br;
@@ -97,7 +96,6 @@ export function simulateCircuit(grid, numQubits = 3) {
   return { re, im, basis };
 }
 
-// Computes reduced Bloch vector (x, y, z) and purity/entanglement status for qubit q
 export function getBlochVector(re, im, targetQubit, numQubits = 3) {
   const dim = 1 << numQubits;
   const bit = 1 << (numQubits - 1 - targetQubit);
@@ -112,7 +110,6 @@ export function getBlochVector(re, im, targetQubit, numQubits = 3) {
       const j = i | bit;
       rho00 += re[i] * re[i] + im[i] * im[i];
       rho11 += re[j] * re[j] + im[j] * im[j];
-      // <0|rho|1> = sum a_i * a_j*
       rho01Re += re[i] * re[j] + im[i] * im[j];
       rho01Im += im[i] * re[j] - re[i] * im[j];
     }

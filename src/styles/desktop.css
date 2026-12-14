@@ -125,8 +125,12 @@
 
 .win {
   position: fixed;
-  min-width: 310px;
+  min-width: 300px;
   max-width: calc(100vw - 20px);
+  height: auto !important;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 10px 10px 6px 6px;
   padding: 0 4px 4px;
   color: var(--oink);
@@ -177,8 +181,10 @@
 
 .body {
   padding: 12px;
-  max-height: 72vh;
-  overflow: auto;
+  overflow: visible !important;
+  max-height: none !important;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
   background: linear-gradient(#f7f9ff, var(--win));
   border: 1px solid #0b1d4d;
   border-radius: 3px;
@@ -270,7 +276,7 @@
 }
 
 #bub {
-  max-width: 265px;
+  max-width: 325px;
   background: #fffbe0;
   color: var(--oink);
   border: 1px solid #444;
@@ -368,8 +374,13 @@
 }
 
 .bars div {
+  display: grid;
   grid-template-columns: 46px 1fr 48px;
   gap: 6px;
+  align-items: center;
+  font: 16px "VT323", monospace;
+  background: linear-gradient(#e3e8f3, #f4f6fb);
+  border-radius: 8px;
   padding: 3px 6px;
 }
 
@@ -525,20 +536,6 @@ p.note {
 }
 
 /* Window Resizable Handles */
-.win {
-  height: auto !important;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.body {
-  overflow: visible !important;
-  max-height: none !important;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-
 .resize-handle-se {
   position: absolute;
   right: 0;
@@ -555,18 +552,8 @@ p.note {
   position: absolute;
   top: 28px;
   right: 0;
-  bottom: 16px;
+  bottom: 0;
   width: 6px;
   cursor: ew-resize;
-  z-index: 15;
-}
-
-.resize-handle-s {
-  position: absolute;
-  left: 8px;
-  right: 16px;
-  bottom: 0;
-  height: 6px;
-  cursor: ns-resize;
   z-index: 15;
 }

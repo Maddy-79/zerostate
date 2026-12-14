@@ -1,2 +1,7 @@
-node_modules/
-dist/
+cd /d C:\Users\deepr\Desktop\zero
+(
+echo node_modules/
+echo dist/
+echo .dev.vars
+echo .env*
+) > .gitignore

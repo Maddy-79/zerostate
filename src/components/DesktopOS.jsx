@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { simulateCircuit } from "../engine/quantumEngine.js";
 import CircuitComposer from "./apps/CircuitComposer.jsx";
 import StateInspector from "./apps/StateInspector.jsx";
 import BlochSphereApp from "./apps/BlochSphereApp.jsx";
@@ -7,12 +6,14 @@ import GateDecomposer from "./apps/GateDecomposer.jsx";
 import MeasurementLab from "./apps/MeasurementLab.jsx";
 import ExperimentsApp from "./apps/ExperimentsApp.jsx";
 import RelicApp from "./apps/RelicApp.jsx";
+import { simulateCircuit } from "../engine/quantumEngine.js";
 import {
   GATE_LESSONS,
   APP_LESSONS,
   TOUR_STEPS,
   analyzeUniqueCircuit,
 } from "../engine/qlippyTutor.js";
+import { askGeminiDoubt } from "../engine/geminiTutor.js";
 
 const APP_DEFS = [
   { id: "composer", title: "Circuit Composer", icon: "H", w: 390 },
@@ -46,7 +47,7 @@ export default function DesktopOS({
   const [clock, setClock] = useState(() => new Date().toTimeString().slice(0, 5));
   const starCanvasRef = useRef(null);
 
-  // Qlippy Tutor & Tour State
+  // Qlippy Tutor, Tour & AI Doubt State
   const [qlippyPos, setQlippyPos] = useState(null);
   const [qlippyAnim, setQlippyAnim] = useState("");
   const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 });
@@ -54,7 +55,9 @@ export default function DesktopOS({
     heading: "Hi, I’m Qlippy!",
     body: "Click any gate, window, or hit 'Explain My Circuit' and I'll teach you the quantum math behind what you build!",
   });
-  const [tourIndex, setTourIndex] = useState(-1); // -1 = not in tour
+  const [tourIndex, setTourIndex] = useState(-1);
+  const [doubtText, setDoubtText] = useState("");
+  const [askingAi, setAskingAi] = useState(false);
   const qlippyRef = useRef(null);
 
   useEffect(() => {
@@ -62,7 +65,6 @@ export default function DesktopOS({
     return () => clearInterval(id);
   }, []);
 
-  // Qlippy blink, stare & eye tracking
   useEffect(() => {
     const blinkId = setInterval(() => {
       setQlippyAnim("blink");
@@ -90,7 +92,6 @@ export default function DesktopOS({
     };
   }, []);
 
-  // Pixel starfield + falling glyphs
   useEffect(() => {
     const sc = starCanvasRef.current;
     if (!sc) return;
@@ -137,7 +138,6 @@ export default function DesktopOS({
     };
   }, [relicAwake]);
 
-  // Teach when a gate is selected
   const handleSelectGate = (gate) => {
     setSelectedGate(gate);
     setTourIndex(-1);
@@ -146,7 +146,6 @@ export default function DesktopOS({
     }
   };
 
-  // Teach when a gate is placed/modified on the circuit grid
   const handleUpdateGrid = (nextGrid, placedGateType = null) => {
     setGrid(nextGrid);
     setTourIndex(-1);
@@ -155,7 +154,6 @@ export default function DesktopOS({
     }
   };
 
-  // Teach when an app icon or window is opened/clicked
   const openApp = (id, silent = false) => {
     const nextZ = topZ + 1;
     setTopZ(nextZ);
@@ -183,7 +181,6 @@ export default function DesktopOS({
     });
   };
 
-  // Guided Tour Controller
   const advanceTour = () => {
     const nextStep = tourIndex + 1;
     if (nextStep >= TOUR_STEPS.length) {
@@ -205,7 +202,25 @@ export default function DesktopOS({
     setLesson(analyzeUniqueCircuit(grid, simResult));
   };
 
-  // Drag Qlippy orb
+  const handleAskDoubt = async (e) => {
+    e.preventDefault();
+    if (!doubtText.trim() || askingAi) return;
+
+    const q = doubtText.trim();
+    setDoubtText("");
+    setAskingAi(true);
+    setLesson({ heading: "Qlippy is thinking…", body: `Analyzing your circuit to answer: "${q}"` });
+
+    try {
+      const answer = await askGeminiDoubt({ question: q, grid, simResult });
+      setLesson({ heading: "Qlippy AI Tutor", body: answer });
+    } catch (err) {
+      setLesson({ heading: "AI Connection Error", body: err.message });
+    } finally {
+      setAskingAi(false);
+    }
+  };
+
   const handleQlippyDown = (e) => {
     e.preventDefault();
     const el = qlippyRef.current;
@@ -372,7 +387,6 @@ export default function DesktopOS({
         );
       })}
 
-      {/* Interactive Qlippy Tutor Bubble + Orb */}
       <div
         id="q"
         ref={qlippyRef}
@@ -383,10 +397,35 @@ export default function DesktopOS({
             : undefined
         }
       >
-        <div id="bub" role="status" aria-live="polite" style={{ maxWidth: 310 }}>
+        <div id="bub" role="status" aria-live="polite">
           <b className="h">{lesson.heading}</b>
           <div style={{ fontSize: 12.5 }}>{lesson.body}</div>
-          <div className="row" style={{ marginTop: 8, gap: 5 }}>
+
+          <form onSubmit={handleAskDoubt} style={{ display: "flex", gap: 4, marginTop: 7 }}>
+            <input
+              type="text"
+              placeholder="Ask Qlippy any quantum doubt..."
+              value={doubtText}
+              onChange={(e) => setDoubtText(e.target.value)}
+              style={{
+                flex: 1,
+                padding: "4px 6px",
+                fontSize: 11.5,
+                borderRadius: 4,
+                border: "1px solid #7a8bb8",
+              }}
+            />
+            <button
+              type="submit"
+              className="btn"
+              disabled={askingAi}
+              style={{ padding: "3px 8px", fontSize: 11.5 }}
+            >
+              {askingAi ? "…" : "Ask"}
+            </button>
+          </form>
+
+          <div className="row" style={{ marginTop: 6, gap: 5 }}>
             <button className="btn" style={{ padding: "3px 8px", fontSize: 11.5 }} onClick={handleExplainCircuit}>
               Explain My Circuit
             </button>
