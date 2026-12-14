@@ -15,3 +15,6 @@ Open `index.html` (internet needed for three.js and Google Fonts), or serve the 
 
 ## Secrets
 Click the screen to boot. Flip the box (drag) to find the back: carved word, a note, a red button. Press the orange front button to DECODE the glyphs.
+
+## Desktop apps
+Circuit Composer (H X Y Z S T, Rx/Ry/Rz with angle, CNOT up/down), State Inspector, Bloch Sphere, Transpiler (gate to hardware pulses), Measurement Lab (with predicted ticks), Experiments (guess first), and the hidden Relic. Hover anything underlined or any gate for a plain-English explanation. The taskbar "tour" button starts Qlippy's guided tour.

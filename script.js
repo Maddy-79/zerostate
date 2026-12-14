@@ -39,16 +39,18 @@ function stickerTex(){const W=512,H=340,c=document.createElement('canvas');c.wid
  for(let i=0;i<400;i++){x.fillStyle=`rgba(90,60,20,${Math.random()*.08})`;x.fillRect(Math.random()*W,Math.random()*H,3,3);}t.needsUpdate=true;}
  paint();document.fonts.load('50px VT323').then(paint);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
 function engraveTex(s){const c=document.createElement('canvas');c.width=704;c.height=132;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c),w=s.split('').join(' ');
- function paint(){x.clearRect(0,0,704,132);x.font='bold 100px VT323,monospace';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff55';x.fillText(w,354,70);x.fillStyle='#0a0a0c';x.fillText(w,352,66);t.needsUpdate=true;}
+ function paint(){x.clearRect(0,0,704,132);let fs=100;x.font=`bold ${fs}px VT323,monospace`;while(x.measureText(w).width>640&&fs>20){fs-=4;x.font=`bold ${fs}px VT323,monospace`;}x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff55';x.fillText(w,354,70);x.fillStyle='#0a0a0c';x.fillText(w,352,66);t.needsUpdate=true;}
  paint();document.fonts.load('100px VT323').then(paint);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
-function noteTex(){const W=512,H=384,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c);let sd=7;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
+function noteTex(){const W=512,H=430,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c);let sd=7;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
  const L=['THE SKY IS TEARING.','this button feeds the box','a little RANDOMNESS.','measurements will go wrong.','it is not broken. it is','the universe being honest.','press again and it stops.','the sun is dying. we are','out of time. remember us.'];
- function paint(){sd=7;x.clearRect(0,0,W,H);x.fillStyle='#d9ccaa';x.beginPath();x.moveTo(0,14);for(let i=0;i<=16;i++)x.lineTo(i*32,i%2?4:16+r()*6);x.lineTo(W,H);x.lineTo(0,H);x.fill();
-  [[40,330,150],[470,300,120],[430,40,90]].forEach(([a,b,rad])=>{const g=x.createRadialGradient(a,b,4,a,b,rad);g.addColorStop(0,'#1a0c0488');g.addColorStop(1,'#1a0c0400');x.fillStyle=g;x.fillRect(0,0,W,H);});
-  x.strokeStyle='#8a6a3a55';x.lineWidth=5;x.beginPath();x.arc(360,250,60,0,7);x.stroke();
-  x.fillStyle='#24140a';L.forEach((s,i)=>{x.font=`${i==0?44:34}px VT323,monospace`;let px=26+r()*8;const py=62+i*36;[...s].forEach(ch=>{x.save();x.translate(px,py+(r()-.5)*7);x.rotate((r()-.5)*.28);x.fillText(ch,0,0);x.restore();px+=x.measureText(ch).width+r()*1.5;});});
-  x.strokeStyle='#24140a';x.lineWidth=3;x.beginPath();x.moveTo(30,372);for(let i=1;i<14;i++)x.lineTo(30+i*22,372+(i%2?-8:6));x.stroke();t.needsUpdate=true;}
- paint();document.fonts.load('34px VT323').then(paint);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
+ function paint(){sd=7;x.clearRect(0,0,W,H);x.fillStyle='#dccfae';x.beginPath();x.moveTo(0,16);for(let i=0;i<=16;i++)x.lineTo(i*32,i%2?6:18+r()*5);x.lineTo(W,H);x.lineTo(0,H);x.fill();
+  [[30,410,140],[490,390,110],[470,36,80]].forEach(([a,b,rad])=>{const g=x.createRadialGradient(a,b,4,a,b,rad);g.addColorStop(0,'#2a140844');g.addColorStop(1,'#2a140800');x.fillStyle=g;x.fillRect(0,0,W,H);});
+  x.strokeStyle='#8a6a3a44';x.lineWidth=4;x.beginPath();x.arc(400,330,46,0,7);x.stroke();
+  x.fillStyle='#24140a';const M=36,MAXW=W-2*M;
+  L.forEach((s,i)=>{const big=i===0,py=big?74:124+(i-1)*34;let f=big?44:33;x.font=`${f}px VT323,monospace`;while(x.measureText(s).width*1.04>MAXW&&f>20){f--;x.font=`${f}px VT323,monospace`;}
+   let px=M+r()*4;[...s].forEach(ch=>{x.save();x.translate(px,py+(r()-.5)*4);x.rotate((r()-.5)*.14);x.fillText(ch,0,0);x.restore();px+=x.measureText(ch).width+0.6;});});
+  x.strokeStyle='#24140a';x.lineWidth=3;x.beginPath();x.moveTo(M,H-30);for(let i=1;i<=14;i++)x.lineTo(M+i*24,H-30+(i%2?-7:5));x.stroke();t.needsUpdate=true;}
+ paint();document.fonts.load('33px VT323').then(paint);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
 const bin=Uint8Array.from(atob(GLB),c=>c.charCodeAt(0)).buffer;
 new THREE.GLTFLoader().parse(bin,'',g=>{
   const inner=g.scene;let darkMat;
@@ -73,8 +75,8 @@ new THREE.GLTFLoader().parse(bin,'',g=>{
   // word carved above the red button, and a desperate note stuck beside it
   const Zv=new THREE.Vector3(0,0,1),back=new THREE.Vector3(0,0,-1);
   stick(L(0,-0.0045,0.2),back,new THREE.Mesh(new THREE.PlaneGeometry(0.044,0.0082),new THREE.MeshStandardMaterial({map:engraveTex('RANDOMNESS'),transparent:true,roughness:.7,envMapIntensity:ENV,polygonOffset:true,polygonOffsetFactor:-2})),0.0002,Zv);
-  const nb=new THREE.Mesh(new THREE.PlaneGeometry(0.026,0.0195),new THREE.MeshStandardMaterial({map:noteTex(),transparent:true,roughness:.85,envMapIntensity:.35}));
-  if(stick(L(-0.028,0.014,0.2),back,nb,0.0003,Zv)){nb.rotateZ(0.1);noteBack=nb;}
+  const nb=new THREE.Mesh(new THREE.PlaneGeometry(0.026,0.0218),new THREE.MeshStandardMaterial({map:noteTex(),transparent:true,roughness:.85,envMapIntensity:.35}));
+  if(stick(L(-0.028,0.014,0.2),back,nb,0.0003,Zv)){nb.rotateZ(0.04);noteBack=nb;}
   // sticker, bottom-right as seen from the front, stuck on a bit crooked
   const st=new THREE.Mesh(new THREE.PlaneGeometry(0.019,0.0126),new THREE.MeshStandardMaterial({map:stickerTex(),roughness:.8,transparent:true,envMapIntensity:.35}));
   st.position.set(-0.0385,-0.031,-0.0003);st.rotation.set(0,Math.PI,0.08);stickerMesh=st;inner.add(st);
@@ -140,6 +142,9 @@ peek.onclick=e=>{if(e.target.tagName!=='IMG')closeSticker();};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSticker();});
 function sfx(k){if(k==='tick')tone(1800,0.08,0.04,'square');
  if(k==='peel')tone(320,0.08,0.18,'triangle',false,180);
+ if(k==='place')tone(520,0.07,0.07,'square',false,780);
+ if(k==='run')tone(300,0.1,0.35,'triangle',true,900);
+ if(k==='measure'){for(let i=0;i<6;i++)setTimeout(()=>tone(900+Math.random()*900,0.05,0.05,'square'),i*70);}
  if(k==='boot'){tone(110,0.2,1.4,'sawtooth',false,880);tone(220,0.1,1.4,'sine',true,1760);}
  if(k==='super'){tone(440,0.12,1.3,'sine',true,470);tone(440,0.12,1.3,'sine',true,415);setTimeout(()=>tone(990,0.15,0.25,'triangle',true),1400);}
  if(k==='secret'){tone(55,0.4,2,'sine',false,40);tone(1320,0.06,2.5,'sine',true,1980);}}
