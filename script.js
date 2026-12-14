@@ -22,15 +22,17 @@ if (typeof GLB === 'undefined') {
 }
 
 // drifting glyphs
-const GL=Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!¡ᑑ∷ᓭℸ⚍⍊∴⨅'),gw=document.getElementById('glyphs');
-for(let i=0;i<28;i++){const e=document.createElement('span');e.textContent=GL[Math.random()*GL.length|0];
+const GL=Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!¡ᑑ∷ᓭℸ⚍⍊∴⨅'),gw=document.getElementById('glyphs'),QS=['ψ','ħ','|0⟩','|1⟩','|+⟩','⟨ψ|','⊗','H','σₓ','†','φ','∑'];
+for(let i=0;i<28;i++){const e=document.createElement('span');e.textContent=Math.random()<.35?QS[Math.random()*QS.length|0]:GL[Math.random()*GL.length|0];
  e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${10+Math.random()*7}px;opacity:${.06+Math.random()*.14};animation-duration:${30+Math.random()*40}s;--dx:${(Math.random()-.5)*120}px;--dy:${(Math.random()-.5)*120}px;--r:${(Math.random()-.5)*90}deg`;gw.appendChild(e);}
 const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.3;
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,0.01,10),CZ=0.52;C.position.set(0,0.005,CZ);
 S.environment=new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(),0.04).texture;
-const key=new THREE.PointLight(0xffd2a0,1.1,2);key.position.set(0.18,0.14,0.3);S.add(key);
-const rim=new THREE.PointLight(0x9a6cff,1.2,2);rim.position.set(-0.2,0.05,-0.2);S.add(rim);
+// the pointer is the only real light; the rest is faint starlight
+const torch=new THREE.PointLight(0xffd9b0,1.6,0.32,1.6);torch.position.set(0.08,0.06,0.09);S.add(torch);
+const rim=new THREE.PointLight(0x7f6cff,0.35,2);rim.position.set(-0.2,0.08,-0.2);S.add(rim);
+S.add(new THREE.HemisphereLight(0x9aa6ff,0x120a18,0.18));const ENV=0.12;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // aging shader: blotchy grime + roughness wear, optional patina tint
 function age(m,amt,tint){m.onBeforeCompile=s=>{s.uniforms.uAge={value:amt};s.uniforms.uTint={value:new THREE.Color(tint||0)};s.uniforms.uT={value:tint?1:0};
@@ -45,7 +47,7 @@ const fc=document.createElement('canvas');fc.width=256;fc.height=144;const fx=fc
 const tex=new THREE.CanvasTexture(fc);tex.encoding=THREE.sRGBEncoding;
 const COLS=['#ffb347','#7fe7ff','#c9a2ff','#9dff9a'];let col=0;
 const pivot=new THREE.Group();S.add(pivot);
-let screen,knob,button,secret,unlocked=false,mouse={x:0,y:0},look={x:0,y:0},yaw=0,yawV=0,mode='normal',modeT=0,blink=0,nextBlink=2,nextStare=9,hover=null,booting=0,bootT=0,kAng=0,kTarget=0,press=0,sPress=0,superT=0;
+let screen,knob,button,secret,stickerMesh,unlocked=false,mouse={x:0,y:0},look={x:0,y:0},yaw=0,yawV=0,mode='normal',modeT=0,blink=0,nextBlink=2,nextStare=9,hover=null,booting=0,bootT=0,kAng=0,kTarget=0,press=0,sPress=0,superT=0;
 function centerMesh(m){m.geometry.computeBoundingBox();const c=new THREE.Vector3();m.geometry.boundingBox.getCenter(c);m.geometry.translate(-c.x,-c.y,-c.z);m.position.add(c);}
 function stickerTex(){const W=512,H=340,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const t=new THREE.CanvasTexture(c);
  function paint(){x.clearRect(0,0,W,H);x.fillStyle='#f3e6bd';x.beginPath();x.moveTo(0,0);x.lineTo(440,0);x.lineTo(W,72);x.lineTo(W,H);x.lineTo(0,H);x.fill();
@@ -60,9 +62,9 @@ function stickerTex(){const W=512,H=340,c=document.createElement('canvas');c.wid
 const bin=Uint8Array.from(atob(GLB),c=>c.charCodeAt(0)).buffer;
 new THREE.GLTFLoader().parse(bin,'',g=>{
   const inner=g.scene;let darkMat;
-  inner.traverse(o=>{if(o.isCamera)o.visible=false;if(!o.isMesh)return;const m=o.material,n=m.name;
-   if(n==='matte steel'){m.envMapIntensity=0.85;age(m,0.5);}
-   if(n==='polished copper'){button=o;centerMesh(o);m.envMapIntensity=3.2;m.color.setRGB(1,0.5,0.25);m.roughness=0.12;m.emissive=new THREE.Color(0x401204);}
+  inner.traverse(o=>{if(o.isCamera)o.visible=false;if(!o.isMesh)return;const m=o.material,n=m.name;m.envMapIntensity=ENV;
+   if(n==='matte steel'){age(m,0.5);}
+   if(n==='polished copper'){button=o;centerMesh(o);m.envMapIntensity=0.5;m.color.setRGB(1,0.5,0.25);m.roughness=0.12;m.emissive=new THREE.Color(0x2a0a02);}
    if(n==='cream soft touch plastic'){knob=o;centerMesh(o);age(m,0.35);}
    if(n==='black low gloss plastic')darkMat=m;});
   inner.position.z=-0.03;pivot.rotation.y=Math.PI;
@@ -76,11 +78,11 @@ new THREE.GLTFLoader().parse(bin,'',g=>{
   // knob indicator
   if(knob){const ind=new THREE.Mesh(new THREE.BoxGeometry(0.0012,0.0038,0.0008),dm);ind.position.set(0,0.0022,-0.0034);knob.add(ind);}
   // secret button on the back
-  secret=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,0.002,24),new THREE.MeshStandardMaterial({color:0x8a1f22,roughness:.45,metalness:.2}));
+  secret=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,0.002,24),new THREE.MeshStandardMaterial({color:0x8a1f22,roughness:.45,metalness:.2,envMapIntensity:ENV}));
   age(secret.material,0.6);stick(L(0,-0.014,0.2),new THREE.Vector3(0,0,-1),secret,0.0008,new THREE.Vector3(0,1,0));
   // sticker, bottom-right as seen from the front, stuck on a bit crooked
-  const st=new THREE.Mesh(new THREE.PlaneGeometry(0.019,0.0126),new THREE.MeshStandardMaterial({map:stickerTex(),roughness:.8,transparent:true}));
-  st.position.set(-0.0385,-0.031,-0.0003);st.rotation.set(0,Math.PI,0.08);inner.add(st);
+  const st=new THREE.Mesh(new THREE.PlaneGeometry(0.019,0.0126),new THREE.MeshStandardMaterial({map:stickerTex(),roughness:.8,transparent:true,envMapIntensity:.35}));
+  st.position.set(-0.0385,-0.031,-0.0003);st.rotation.set(0,Math.PI,0.08);stickerMesh=st;inner.add(st);
   screen=new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.045),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
   screen.position.set(0,0.0095,0.0018-0.03);screen.rotation.y=Math.PI;pivot.add(inner,screen);
   const glow=new THREE.PointLight(0xffb347,0.25,0.25);glow.position.set(0,0.01,-0.06);pivot.add(glow);pivot.userData.glow=glow;
@@ -101,25 +103,26 @@ function draw(t){
   fx.fillStyle='rgba(0,0,0,.28)';for(let y=(t*20|0)%3;y<144;y+=3)fx.fillRect(0,y,256,1);
   tex.needsUpdate=true;}
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
-function pick(e){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,C);const h=ray.intersectObjects([screen,knob,button,secret].filter(Boolean),false)[0];return h&&h.object;}
+function pick(e){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,C);const h=ray.intersectObjects([screen,knob,button,secret,stickerMesh].filter(Boolean),false)[0];return h&&h.object;}
 let down=null;
 function kAngle(e){const p=new THREE.Vector3();knob.getWorldPosition(p).project(C);return Math.atan2((-p.y*.5+.5)*innerHeight-e.clientY,e.clientX-(p.x*.5+.5)*innerWidth);}
 cv.addEventListener('pointerdown',e=>{startAudio();if(booting)return;const o=pick(e);down={x:e.clientX,last:e.clientX,moved:0,obj:o,k0:kTarget,a:o&&o===knob?kAngle(e):0};cv.setPointerCapture(e.pointerId);});
-addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;
+addEventListener('pointermove',e=>{idle=0;mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;
   if(down){const dx=e.clientX-down.last;down.last=e.clientX;down.moved+=Math.abs(dx)+Math.abs(e.movementY||0);
     if(down.obj===knob){const a=kAngle(e);let d=a-down.a;d=Math.atan2(Math.sin(d),Math.cos(d));down.a=a;kTarget-=d;setCol();}else{yawV=dx*0.012;yaw+=yawV;}}
   else{hover=pick(e);cv.style.cursor=hover?'pointer':'grab';}});
 addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(d.moved<6)act(d.obj);});
 cv.addEventListener('keydown',e=>{if(e.key==='Enter')act(screen);if(e.key==='k')act(knob);if(e.key==='b')act(button);if(e.key==='ArrowLeft')yaw-=.3;if(e.key==='ArrowRight')yaw+=.3;});
 function setCol(){const n=COLS.length,c=((Math.round(-kTarget/(Math.PI/2))%n)+n)%n;if(c!==col){col=c;sfx('tick');}}
-function act(o){if(!o||booting)return;
+function act(o){if(!o||booting||peek.classList.contains('on'))return;
+  if(o===stickerMesh)openSticker();
   if(o===screen){booting=1;bootT=0;mode='happy';sfx('boot');}
   if(o===knob){kTarget-=Math.PI/2;setCol();mode='happy';modeT=0.8;}
   if(o===button){press=1;superT=1.4;sfx('super');}
   if(o===secret){sPress=1;sfx('secret');unlocked=!unlocked;gw.classList.toggle('awake',unlocked);mode=unlocked?'secret':'stare';modeT=unlocked?0:1.2;
-    document.getElementById('hint').textContent=unlocked?'Something woke up.':'Click the screen to start. Drag to look around it.';}}
+    document.getElementById('hint').textContent=unlocked?'Something woke up.':'Click the screen to start.';}}
 document.getElementById('back').onclick=()=>{document.getElementById('boot').classList.remove('on');booting=0;mode=unlocked?'secret':'normal';};
-const hintEl=document.getElementById('hint'),titleEl=document.getElementById('title'),sndBtn=document.getElementById('snd');
+const peek=document.getElementById('peek'),hintEl=document.getElementById('hint'),titleEl=document.getElementById('title'),sndBtn=document.getElementById('snd');
 let AC,master,echo,muted=false;
 function startAudio(){if(AC||muted)return;AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);master.gain.linearRampToValueAtTime(0.5,AC.currentTime+3);
  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=6;lp.connect(master);
@@ -132,16 +135,25 @@ function startAudio(){if(AC||muted)return;AC=new(window.AudioContext||window.web
  (function ping(){tone(880*[1,1.5,1.2,2][Math.random()*4|0],0.04,2.5,'sine',true);setTimeout(ping,6000+Math.random()*9000);})();
  sndBtn.textContent='sound on';sndBtn.setAttribute('aria-pressed','true');}
 function tone(f,v,dur,type,wet,f2){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(master);if(wet)g.connect(echo);o.start(t);o.stop(t+dur);}
+function openSticker(){peek.querySelector('img').src=stickerMesh.material.map.image.toDataURL();peek.classList.add('on');sfx('peel');peek.querySelector('button').focus();}
+function closeSticker(){if(!peek.classList.contains('on'))return;peek.classList.remove('on');cv.focus();}
+peek.onclick=e=>{if(e.target.tagName!=='IMG')closeSticker();};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSticker();});
 function sfx(k){if(k==='tick')tone(1800,0.08,0.04,'square');
+ if(k==='peel')tone(320,0.08,0.18,'triangle',false,180);
  if(k==='boot'){tone(110,0.2,1.4,'sawtooth',false,880);tone(220,0.1,1.4,'sine',true,1760);}
  if(k==='super'){tone(440,0.12,1.3,'sine',true,470);tone(440,0.12,1.3,'sine',true,415);setTimeout(()=>tone(990,0.15,0.25,'triangle',true),1400);}
  if(k==='secret'){tone(55,0.4,2,'sine',false,40);tone(1320,0.06,2.5,'sine',true,1980);}}
 sndBtn.onclick=()=>{if(AC){muted=!muted;master.gain.setTargetAtTime(muted?0:0.5,AC.currentTime,0.3);sndBtn.textContent=muted?'sound off':'sound on';sndBtn.setAttribute('aria-pressed',String(!muted));}else{muted=false;startAudio();}};
 function size(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<0.8?48:30;C.updateProjectionMatrix();}
 addEventListener('resize',size);size();
-let last=performance.now(),fr=0;
+let last=performance.now(),fr=0,idle=0,drift=0;const tv=new THREE.Vector3();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,0.05),t=now/1000;last=now;if(!screen)return;
   look.x+=(mouse.x-look.x)*0.08;look.y+=(mouse.y-look.y)*0.08;
+  // light rides the pointer just in front of the computer; drifts slowly when the mouse rests
+  idle+=dt;if(idle>3){drift+=dt*0.3;tv.set(0.11*Math.cos(drift),0.03+0.04*Math.sin(drift*1.6),0.075);}
+  else{ray.setFromCamera(v2.set(mouse.x,mouse.y),C);ray.ray.at((0.075-C.position.z)/ray.ray.direction.z,tv);}
+  torch.position.lerp(tv,1-Math.exp(-dt/(idle>3?0.8:0.07)));
   nextBlink-=dt;if(nextBlink<0){blink=0.12;nextBlink=2+Math.random()*4;}blink-=dt;
   if(modeT>0){modeT-=dt;if(modeT<=0)mode=unlocked?'secret':'normal';}
   nextStare-=dt;if(nextStare<0&&!booting&&!unlocked){mode='stare';modeT=1.6;nextStare=10+Math.random()*10;}
