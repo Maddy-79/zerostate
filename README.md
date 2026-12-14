@@ -4,6 +4,7 @@
 
 - **Live Deployment:** https://ketbox.pages.dev/
 - **Repository:** https://github.com/Maddy-79/zerostate/
+- **Youtube Link:** https://youtu.be/nySK5iM6-Fg
 
 ---
 
