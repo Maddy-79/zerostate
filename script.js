@@ -5,7 +5,21 @@ for(let i=0;i<28;i++){const e=document.createElement('span');{const q=Math.rando
 const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,0.01,10),CZ=0.52;C.position.set(0,0.005,CZ);
-S.environment=new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(),0.04).texture;
+const pmrem = new THREE.PMREMGenerator(R);
+const envScene = new THREE.RoomEnvironment();
+S.environment = pmrem.fromScene(envScene, 0.04).texture;
+envScene.dispose();
+pmrem.dispose();
+
+cv.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  document.getElementById('hint').textContent = 'Graphics context lost — restart browser or reload.';
+});
+cv.addEventListener('webglcontextrestored', () => {
+  document.getElementById('hint').textContent = unlocked ? 'Something woke up.' : 'Click the screen to start.';
+  last = performance.now();
+  requestAnimationFrame(loop);
+});
 // the pointer is the only real light; the rest is faint starlight
 const torch=new THREE.PointLight(0xffd9b0,1.6,0.32,1.6);torch.position.set(0.08,0.06,0.09);S.add(torch);
 const rim=new THREE.PointLight(0x7f6cff,0.35,2);rim.position.set(-0.2,0.08,-0.2);S.add(rim);
