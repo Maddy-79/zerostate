@@ -1,25 +1,25 @@
 // drifting glyphs
-const GL = Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!¡ᑑ∷ᓭℸ⚍⍊∴⨅');
-const gw = document.getElementById('glyphs');
-const QS = ['ψ', 'ħ', '|0⟩', '|1⟩', '|+⟩', '⟨ψ|', '⊗', 'H', 'σₓ', '†', 'φ', '∑'];
+const GL = Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!¡ᑑ∷ᓭℸ⚍⍊∴⨅'),
+  gw = document.getElementById('glyphs'),
+  QS = ['ψ', 'ħ', '|0⟩', '|1⟩', '|+⟩', '⟨ψ|', '⊗', 'H', 'σₓ', '†', 'φ', '∑'];
 
 for (let i = 0; i < 28; i++) {
   const e = document.createElement('span');
-  e.textContent = Math.random() < 0.35 ? QS[Math.random() * QS.length | 0] : GL[Math.random() * GL.length | 0];
-  e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;font-size:${10 + Math.random() * 7}px;opacity:${0.06 + Math.random() * 0.14};animation-duration:${30 + Math.random() * 40}s;--dx:${(Math.random() - 0.5) * 120}px;--dy:${(Math.random() - 0.5) * 120}px;--r:${(Math.random() - 0.5) * 90}deg`;
+  e.textContent = Math.random() < .35 ? QS[Math.random() * QS.length | 0] : GL[Math.random() * GL.length | 0];
+  e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;font-size:${10 + Math.random() * 7}px;opacity:${.06 + Math.random() * .14};animation-duration:${30 + Math.random() * 40}s;--dx:${(Math.random() - .5) * 120}px;--dy:${(Math.random() - .5) * 120}px;--r:${(Math.random() - .5) * 90}deg`;
   gw.appendChild(e);
 }
 
-const cv = document.getElementById('c');
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+const cv = document.getElementById('c'),
+  R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
 R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 R.outputEncoding = THREE.sRGBEncoding;
 R.toneMapping = THREE.ACESFilmicToneMapping;
 R.toneMappingExposure = 1.0;
 
-const S = new THREE.Scene();
-const C = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
-const CZ = 0.52;
+const S = new THREE.Scene(),
+  C = new THREE.PerspectiveCamera(30, 1, 0.01, 10),
+  CZ = 0.52;
 C.position.set(0, 0.005, CZ);
 S.environment = new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
 
@@ -68,14 +68,15 @@ let col = 0;
 const pivot = new THREE.Group();
 S.add(pivot);
 
-let screen, knob, button, secret, stickerMesh;
-let unlocked = false;
-let mouse = { x: 0, y: 0 }, look = { x: 0, y: 0 };
-let yaw = 0, yawV = 0;
-let mode = 'normal', modeT = 0;
-let blink = 0, nextBlink = 2, nextStare = 9;
-let hover = null, booting = 0, bootT = 0;
-let kAng = 0, kTarget = 0, press = 0, sPress = 0, superT = 0;
+let screen, knob, button, secret, stickerMesh,
+  unlocked = false,
+  mouse = { x: 0, y: 0 },
+  look = { x: 0, y: 0 },
+  yaw = 0, yawV = 0,
+  mode = 'normal', modeT = 0,
+  blink = 0, nextBlink = 2, nextStare = 9,
+  hover = null, booting = 0, bootT = 0,
+  kAng = 0, kTarget = 0, press = 0, sPress = 0, superT = 0;
 
 function centerMesh(m) {
   m.geometry.computeBoundingBox();
@@ -120,7 +121,7 @@ function stickerTex() {
     x.lineWidth = 5;
     x.setLineDash([14, 10]);
     x.beginPath();
-    x.ellipse(cx, cy, r, r * 0.32, 0, 0, 7);
+    x.ellipse(cx, cy, r, r * .32, 0, 0, 7);
     x.stroke();
     x.setLineDash([]);
 
@@ -150,7 +151,7 @@ function stickerTex() {
     x.fillText('zero state', 262, 316);
 
     for (let i = 0; i < 400; i++) {
-      x.fillStyle = `rgba(90,60,20,${Math.random() * 0.08})`;
+      x.fillStyle = `rgba(90,60,20,${Math.random() * .08})`;
       x.fillRect(Math.random() * W, Math.random() * H, 3, 3);
     }
     t.needsUpdate = true;
@@ -172,9 +173,7 @@ new THREE.GLTFLoader().parse(bin, '', g => {
     if (!o.isMesh) return;
     const m = o.material, n = m.name;
     m.envMapIntensity = ENV;
-    if (n === 'matte steel') {
-      age(m, 0.5);
-    }
+    if (n === 'matte steel') { age(m, 0.5); }
     if (n === 'polished copper') {
       button = o;
       centerMesh(o);
@@ -193,7 +192,7 @@ new THREE.GLTFLoader().parse(bin, '', g => {
 
   inner.position.z = -0.03;
   pivot.rotation.y = Math.PI;
-  const dm = darkMat || new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.7 });
+  const dm = darkMat || new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .7 });
 
   // side vents
   let body;
@@ -202,9 +201,9 @@ new THREE.GLTFLoader().parse(bin, '', g => {
   });
   inner.updateMatrixWorld(true);
 
-  const rc = new THREE.Raycaster();
-  const X = new THREE.Vector3(1, 0, 0);
-  const L = (a, b, c) => inner.localToWorld(new THREE.Vector3(a, b, c));
+  const rc = new THREE.Raycaster(),
+    X = new THREE.Vector3(1, 0, 0),
+    L = (a, b, c) => inner.localToWorld(new THREE.Vector3(a, b, c));
 
   // snap parts onto the real body surface so they follow its shape
   function stick(origin, dir, mesh, off, axis) {
@@ -222,12 +221,7 @@ new THREE.GLTFLoader().parse(bin, '', g => {
 
   for (const sx of [-1, 1]) {
     for (let i = 0; i < 6; i++) {
-      stick(
-        L(sx * 0.2, 0.018 - i * 0.0065, 0.026),
-        new THREE.Vector3(-sx, 0, 0),
-        new THREE.Mesh(new THREE.BoxGeometry(0.0006, 0.0026, 0.024), dm),
-        0.0002
-      );
+      stick(L(sx * 0.2, 0.018 - i * 0.0065, 0.026), new THREE.Vector3(-sx, 0, 0), new THREE.Mesh(new THREE.BoxGeometry(0.0006, 0.0026, 0.024), dm), 0.0002);
     }
   }
 
@@ -241,7 +235,7 @@ new THREE.GLTFLoader().parse(bin, '', g => {
   // secret button on the back
   secret = new THREE.Mesh(
     new THREE.CylinderGeometry(0.0035, 0.0035, 0.002, 24),
-    new THREE.MeshStandardMaterial({ color: 0x8a1f22, roughness: 0.45, metalness: 0.2, envMapIntensity: ENV })
+    new THREE.MeshStandardMaterial({ color: 0x8a1f22, roughness: .45, metalness: .2, envMapIntensity: ENV })
   );
   age(secret.material, 0.6);
   stick(L(0, -0.014, 0.2), new THREE.Vector3(0, 0, -1), secret, 0.0008, new THREE.Vector3(0, 1, 0));
@@ -249,7 +243,7 @@ new THREE.GLTFLoader().parse(bin, '', g => {
   // sticker, bottom-right as seen from the front, stuck on a bit crooked
   const st = new THREE.Mesh(
     new THREE.PlaneGeometry(0.019, 0.0126),
-    new THREE.MeshStandardMaterial({ map: stickerTex(), roughness: 0.8, transparent: true, envMapIntensity: 0.35 })
+    new THREE.MeshStandardMaterial({ map: stickerTex(), roughness: .8, transparent: true, envMapIntensity: .35 })
   );
   st.position.set(-0.0385, -0.031, -0.0003);
   st.rotation.set(0, Math.PI, 0.08);
@@ -318,6 +312,7 @@ function draw(t) {
   g.addColorStop(1, '#0000');
   fx.fillStyle = g;
   fx.fillRect(0, 0, 256, 144);
+
   if (superT > 0) {
     const j = Math.sin(t * 40) * 6;
     face(c, -18 + j, 0, 0.5);
@@ -325,15 +320,13 @@ function draw(t) {
   } else {
     face(c, 0, 0, 1);
   }
+
   fx.fillStyle = 'rgba(0,0,0,.28)';
-  for (let y = (t * 20 | 0) % 3; y < 144; y += 3) {
-    fx.fillRect(0, y, 256, 1);
-  }
+  for (let y = (t * 20 | 0) % 3; y < 144; y += 3) fx.fillRect(0, y, 256, 1);
   tex.needsUpdate = true;
 }
 
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
-
 function pick(e) {
   v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(v2, C);
@@ -342,25 +335,17 @@ function pick(e) {
 }
 
 let down = null;
-
 function kAngle(e) {
   const p = new THREE.Vector3();
   knob.getWorldPosition(p).project(C);
-  return Math.atan2((-p.y * 0.5 + 0.5) * innerHeight - e.clientY, e.clientX - (p.x * 0.5 + 0.5) * innerWidth);
+  return Math.atan2((-p.y * .5 + .5) * innerHeight - e.clientY, e.clientX - (p.x * .5 + .5) * innerWidth);
 }
 
 cv.addEventListener('pointerdown', e => {
   startAudio();
   if (booting) return;
   const o = pick(e);
-  down = {
-    x: e.clientX,
-    last: e.clientX,
-    moved: 0,
-    obj: o,
-    k0: kTarget,
-    a: o && o === knob ? kAngle(e) : 0
-  };
+  down = { x: e.clientX, last: e.clientX, moved: 0, obj: o, k0: kTarget, a: o && o === knob ? kAngle(e) : 0 };
   cv.setPointerCapture(e.pointerId);
 });
 
@@ -389,7 +374,7 @@ addEventListener('pointermove', e => {
   }
 });
 
-addEventListener('pointerup', () => {
+addEventListener('pointerup', e => {
   if (!down) return;
   const d = down;
   down = null;
@@ -400,8 +385,8 @@ cv.addEventListener('keydown', e => {
   if (e.key === 'Enter') act(screen);
   if (e.key === 'k') act(knob);
   if (e.key === 'b') act(button);
-  if (e.key === 'ArrowLeft') yaw -= 0.3;
-  if (e.key === 'ArrowRight') yaw += 0.3;
+  if (e.key === 'ArrowLeft') yaw -= .3;
+  if (e.key === 'ArrowRight') yaw += .3;
 });
 
 function setCol() {
@@ -415,23 +400,9 @@ function setCol() {
 function act(o) {
   if (!o || booting || peek.classList.contains('on')) return;
   if (o === stickerMesh) openSticker();
-  if (o === screen) {
-    booting = 1;
-    bootT = 0;
-    mode = 'happy';
-    sfx('boot');
-  }
-  if (o === knob) {
-    kTarget -= Math.PI / 2;
-    setCol();
-    mode = 'happy';
-    modeT = 0.8;
-  }
-  if (o === button) {
-    press = 1;
-    superT = 1.4;
-    sfx('super');
-  }
+  if (o === screen) { booting = 1; bootT = 0; mode = 'happy'; sfx('boot'); }
+  if (o === knob) { kTarget -= Math.PI / 2; setCol(); mode = 'happy'; modeT = 0.8; }
+  if (o === button) { press = 1; superT = 1.4; sfx('super'); }
   if (o === secret) {
     sPress = 1;
     sfx('secret');
@@ -451,10 +422,11 @@ window.KB_back = document.getElementById('back').onclick = () => {
   mode = unlocked ? 'secret' : 'normal';
 };
 
-const peek = document.getElementById('peek');
-const hintEl = document.getElementById('hint');
-const titleEl = document.getElementById('title');
-const sndBtn = document.getElementById('snd');
+const peek = document.getElementById('peek'),
+  hintEl = document.getElementById('hint'),
+  titleEl = document.getElementById('title'),
+  sndBtn = document.getElementById('snd');
+
 let AC, master, echo, muted = false;
 
 function startAudio() {
@@ -487,13 +459,12 @@ function startAudio() {
   lfo.connect(lg).connect(lp.frequency);
   lfo.start();
 
-  const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
-  const d = nb.getChannelData(0);
+  const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = nb.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-
   const ns = AC.createBufferSource();
   ns.buffer = nb;
   ns.loop = true;
+
   const bp = AC.createBiquadFilter();
   bp.type = 'bandpass';
   bp.Q.value = 8;
@@ -552,30 +523,19 @@ function closeSticker() {
   cv.focus();
 }
 
-peek.onclick = e => {
-  if (e.target.tagName !== 'IMG') closeSticker();
-};
-
-addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeSticker();
-});
+peek.onclick = e => { if (e.target.tagName !== 'IMG') closeSticker(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSticker(); });
 
 function sfx(k) {
   if (k === 'tick') tone(1800, 0.08, 0.04, 'square');
   if (k === 'peel') tone(320, 0.08, 0.18, 'triangle', false, 180);
-  if (k === 'boot') {
-    tone(110, 0.2, 1.4, 'sawtooth', false, 880);
-    tone(220, 0.1, 1.4, 'sine', true, 1760);
-  }
+  if (k === 'boot') { tone(110, 0.2, 1.4, 'sawtooth', false, 880); tone(220, 0.1, 1.4, 'sine', true, 1760); }
   if (k === 'super') {
     tone(440, 0.12, 1.3, 'sine', true, 470);
     tone(440, 0.12, 1.3, 'sine', true, 415);
     setTimeout(() => tone(990, 0.15, 0.25, 'triangle', true), 1400);
   }
-  if (k === 'secret') {
-    tone(55, 0.4, 2, 'sine', false, 40);
-    tone(1320, 0.06, 2.5, 'sine', true, 1980);
-  }
+  if (k === 'secret') { tone(55, 0.4, 2, 'sine', false, 40); tone(1320, 0.06, 2.5, 'sine', true, 1980); }
 }
 
 sndBtn.onclick = () => {
@@ -596,7 +556,6 @@ function size() {
   C.fov = C.aspect < 0.8 ? 48 : 30;
   C.updateProjectionMatrix();
 }
-
 addEventListener('resize', size);
 size();
 
@@ -624,10 +583,7 @@ function loop(now) {
   torch.position.lerp(tv, 1 - Math.exp(-dt / (idle > 3 ? 0.8 : 0.07)));
 
   nextBlink -= dt;
-  if (nextBlink < 0) {
-    blink = 0.12;
-    nextBlink = 2 + Math.random() * 4;
-  }
+  if (nextBlink < 0) { blink = 0.12; nextBlink = 2 + Math.random() * 4; }
   blink -= dt;
 
   if (modeT > 0) {
@@ -652,11 +608,7 @@ function loop(now) {
     }
   }
 
-  if (!down) {
-    yawV *= 0.94;
-    yaw += yawV;
-  }
-
+  if (!down) { yawV *= 0.94; yaw += yawV; }
   const f = reduce ? 0 : 1;
   pivot.position.y = Math.sin(t * 1.3) * 0.004 * f;
   pivot.rotation.y = Math.PI + yaw + look.x * 0.25 + Math.sin(t * 0.7) * 0.05 * f;
@@ -673,9 +625,7 @@ function loop(now) {
     button.position.z = button.userData.z0 + press * 0.0015;
   }
   sPress = Math.max(0, sPress - dt * 4);
-  if (secret.userData.p0) {
-    secret.position.copy(secret.userData.p0).addScaledVector(secret.userData.nrm, -sPress * 0.0012);
-  }
+  if (secret.userData.p0) secret.position.copy(secret.userData.p0).addScaledVector(secret.userData.nrm, -sPress * 0.0012);
 
   pivot.userData.glow.color.set(unlocked ? '#ffd27a' : COLS[col]);
   pivot.userData.glow.intensity = 0.22 + Math.sin(t * 3) * 0.04;
@@ -699,5 +649,4 @@ function loop(now) {
   if (fr) draw(t);
   if (!(booting && bootT > 1.6)) R.render(S, C);
 }
-
 requestAnimationFrame(loop);

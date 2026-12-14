@@ -1,8 +1,7 @@
 (() => {
   // ---------- tiny state-vector engine (3 qubits, big-endian; swap in your team's engine later) ----------
   let noise = 0, gold = false, osOn = false, raf = 0;
-  const N = 3, S = Math.SQRT1_2;
-  const G = {
+  const N = 3, S = Math.SQRT1_2, G = {
     H: [S, 0, S, 0, S, 0, -S, 0],
     X: [0, 0, 1, 0, 1, 0, 0, 0],
     Z: [1, 0, 0, 0, 0, 0, -1, 0],
@@ -69,7 +68,7 @@
     w.style.top = (40 + n * 30) + 'px';
     w.style.width = a.w + 'px';
     w.innerHTML = `<div class="tb"><span>${a.t}</span><button aria-label="Minimise">_</button><button class="x" aria-label="Close">×</button></div><div class="body"></div>`;
-    document.body.appendChild(w);
+    document.getElementById('os').appendChild(w);
     wins[id] = w;
     a.render(w.querySelector('.body'));
     const [mn, cl] = w.querySelectorAll('.tb button');
@@ -118,26 +117,34 @@
   // ---------- Qlippy ----------
   const bub = document.getElementById('bub');
   function say(t, h) {
-    bub.innerHTML = (h ? `<b>${h}</b>` : '') + t;
+    bub.innerHTML = (h ? `<b class="h">${h}</b>` : '') + t;
   }
 
+  const IDLE = [
+    ['Nothing’s built yet, so all three qubits are just sitting at |0⟩. Open the Circuit Composer and drop in an H gate!', 'Empty circuit'],
+    ['A qubit is a bit like a spinning coin. H sets it spinning; measuring makes it land on 0 or 1.', 'Quick idea'],
+    ['Try Experiments → Bell state. Two qubits get linked, so measuring one tells you the other.', 'Want a trick?']
+  ];
+  let idleI = 0;
+
+  const qq = document.getElementById('q');
   setInterval(() => {
-    ['e1', 'e2'].forEach(i => {
-      const e = document.getElementById(i);
-      e.setAttribute('height', 2);
-      e.setAttribute('y', 41);
-      setTimeout(() => {
-        e.setAttribute('height', 12);
-        e.setAttribute('y', 36);
-      }, 140);
-    });
+    qq.classList.add('blink');
+    setTimeout(() => qq.classList.remove('blink'), 150);
   }, 4200);
+  // every so often he opens his eyes a little too wide and stares
+  setInterval(() => {
+    qq.classList.add('stare');
+    setTimeout(() => qq.classList.remove('stare'), 2200);
+  }, 17000);
 
   function explain() {
-    const on = state.filter(s => s.p > 1e-9);
-    if (on.length === 1) {
-      return say(`Every run gives <b>|${on[0].k}⟩</b> with no randomness at all. Add an H gate to create superposition.`, 'Deterministic!');
+    if (!grid.some(r => r.some(Boolean))) {
+      const [t, h] = IDLE[idleI++ % IDLE.length];
+      return say(t, h);
     }
+    const on = state.filter(s => s.p > 1e-9);
+    if (on.length === 1) return say(`Every run gives <b>|${on[0].k}⟩</b> with no randomness at all. Add an H gate to create superposition.`, 'Deterministic!');
     if (on.length === 2 && on.every(s => /^(0+|1+)$/.test(s.k) || s.k[0] === s.k[1] && !grid[2].some(Boolean))) {
       return say('The qubits are linked: measure one and you instantly know the other. That’s entanglement.', 'You made an entangled pair!');
     }
@@ -150,9 +157,7 @@
   // ---------- apps ----------
   const APPS = {
     composer: {
-      t: 'Circuit Composer',
-      w: 420,
-      ico: 'H',
+      t: 'Circuit Composer', w: 420, ico: 'H',
       tip: 'Pick a gate, then click a spot on a wire. CNOT goes on the control qubit and targets the wire below.',
       render(el) {
         el.innerHTML = `<p class="note">Qubits start in |0⟩. Time flows left to right.</p><div class="pal">${['H', 'X', 'Z', 'S', 'T', 'CX'].map(g => `<button data-g="${g}" class="${g === sel ? 'sel' : ''}">${g === 'CX' ? 'CNOT' : g}</button>`).join('')}<button data-g="">Erase</button></div><div class="grid"></div><div class="row"><button class="btn" id="clr">Clear</button><button class="btn" id="go">Run ▶</button></div>`;
@@ -160,23 +165,13 @@
           sel = b.dataset.g || null;
           el.querySelectorAll('.pal button').forEach(x => x.classList.toggle('sel', x === b));
         });
-        el.querySelector('#clr').onclick = () => {
-          grid = grid.map(r => r.fill(null));
-          drawGrid();
-          update();
-        };
-        el.querySelector('#go').onclick = () => {
-          update();
-          explain();
-          openApp('state');
-        };
+        el.querySelector('#clr').onclick = () => { grid = grid.map(r => r.fill(null)); drawGrid(); update(); };
+        el.querySelector('#go').onclick = () => { update(); explain(); openApp('state'); };
         drawGrid();
       }
     },
     state: {
-      t: 'State Inspector',
-      w: 340,
-      ico: '|ψ⟩',
+      t: 'State Inspector', w: 340, ico: '|ψ⟩',
       tip: 'Each bar is the probability of one outcome. Colour hints at the hidden phase.',
       render(el) {
         el.innerHTML = '<p class="note">Probability of each basis state |q0 q1 q2⟩.</p><div class="bars" id="sv"></div>';
@@ -184,9 +179,7 @@
       }
     },
     measure: {
-      t: 'Measurement Lab',
-      w: 340,
-      ico: '▮▮',
+      t: 'Measurement Lab', w: 340, ico: '▮▮',
       tip: 'One shot = one random outcome. More shots, closer to the true probabilities.',
       render(el) {
         el.innerHTML = '<p class="note">Run the circuit many times and count what comes out.</p><div class="row"><button class="btn" data-n="100">100 shots</button><button class="btn" data-n="1000">1,000</button><button class="btn" data-n="10000">10,000</button></div><div class="bars" id="hist"></div>';
@@ -194,9 +187,7 @@
       }
     },
     experiments: {
-      t: 'Experiments',
-      w: 320,
-      ico: '⊗',
+      t: 'Experiments', w: 320, ico: '⊗',
       tip: 'Each experiment loads a famous circuit into the Composer.',
       render(el) {
         el.innerHTML = '<p class="note">Classic circuits from the guide, one click each.</p>' + Object.keys(PRE).map(k => `<div class="row"><button class="btn" data-p="${k}">${k}</button></div>`).join('');
@@ -212,26 +203,19 @@
       }
     },
     bloch: {
-      t: 'Bloch Sphere',
-      w: 300,
-      ico: '◍',
+      t: 'Bloch Sphere', w: 300, ico: '◍',
       tip: 'Coming soon: a 3D arrow showing one qubit’s state.',
       render(el) {
         el.innerHTML = '<p class="note">Planned: a 3D sphere where one qubit’s state is an arrow. H swings it from the north pole to the equator.</p>';
       }
     },
     relic: {
-      t: '⟁ Relic',
-      w: 330,
-      ico: '⟁',
+      t: '⟁ Relic', w: 330, ico: '⟁',
       tip: 'You found something ancient. It makes the qubits noisy, just like real hardware.',
       render(el) {
         el.innerHTML = `<p class="note">An extinct alien module that leaks noise into every shot: random bit flips, the way heat and stray signals disturb real qubits. Run a Bell state in Measurement Lab and watch |01⟩ and |10⟩ show up where they never should.</p><label>Noise <input type="range" min="0" max="20" value="${Math.round(noise * 100)}"> <output>${Math.round(noise * 100)}%</output></label>`;
         const r = el.querySelector('input'), o = el.querySelector('output');
-        r.oninput = () => {
-          noise = r.value / 100;
-          o.textContent = r.value + '%';
-        };
+        r.oninput = () => { noise = r.value / 100; o.textContent = r.value + '%'; };
       }
     }
   };
@@ -285,10 +269,7 @@
       let r = Math.random(), k = state.length - 1;
       for (let j = 0; j < state.length; j++) {
         r -= state[j].p;
-        if (r < 0) {
-          k = j;
-          break;
-        }
+        if (r < 0) { k = j; break; }
       }
       let key = state[k].k;
       if (noise) key = [...key].map(b => Math.random() < noise ? (b === '0' ? '1' : '0') : b).join('');
@@ -316,6 +297,7 @@
   const qw = document.getElementById('q'), qs = qw.querySelector('svg');
   let qd = null;
   qs.addEventListener('pointerdown', e => {
+    e.preventDefault();
     const r = qw.getBoundingClientRect();
     qd = { dx: e.clientX - r.left, dy: e.clientY - r.top, m: 0 };
     qs.setPointerCapture(e.pointerId);
@@ -331,11 +313,15 @@
     if (qd && qd.m < 3) explain();
     qd = null;
   });
+  qs.addEventListener('lostpointercapture', () => qd = null);
+  qs.addEventListener('pointercancel', () => qd = null);
+  qs.ondragstart = () => false;
+
   addEventListener('pointermove', e => {
-    const r = qs.getBoundingClientRect();
-    const dx = Math.max(-3, Math.min(3, (e.clientX - r.left - 32) / 80));
-    const dy = Math.max(-3, Math.min(3, (e.clientY - r.top - 46) / 80));
-    ['e1', 'e2'].forEach(i => document.getElementById(i).setAttribute('transform', `translate(${dx} ${dy})`));
+    const r = qs.getBoundingClientRect(),
+      dx = Math.max(-3, Math.min(3, (e.clientX - r.left - 32) / 80)),
+      dy = Math.max(-3, Math.min(3, (e.clientY - r.top - 46) / 80));
+    ['e1', 'e2', 'e3'].forEach(i => document.getElementById(i).setAttribute('transform', `translate(${dx} ${dy})`));
   });
 
   const ck = document.getElementById('clock');
@@ -345,10 +331,9 @@
   })();
 
   // low-res sky: twinkling stars + a slow rain of alien and quantum glyphs, drawn at 1/3 size and scaled up for chunky pixels
-  const sc = document.getElementById('stars'), sx = sc.getContext('2d');
-  const RG = Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ψ01⟩⊗H');
+  const sc = document.getElementById('stars'), sx = sc.getContext('2d'), RG = Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ψ01⟩⊗H');
   let W, H, cols = [], last = 0;
-  const st = [...Array(120)].map(() => [Math.random(), Math.random() * 0.7, Math.random() * 9]);
+  const st = [...Array(120)].map(() => [Math.random(), Math.random() * .7, Math.random() * 9]);
 
   function sizeR() {
     W = sc.width = Math.ceil(innerWidth / 3);
@@ -357,26 +342,23 @@
   }
 
   function tick(t) {
-    if (!osOn) {
-      raf = 0;
-      return;
-    }
+    if (!osOn) { raf = 0; return; }
     raf = requestAnimationFrame(tick);
     if (t - last < 80) return;
     last = t;
     sx.clearRect(0, 0, W, H);
     st.forEach(s => {
-      sx.fillStyle = `rgba(255,255,255,${0.25 + 0.5 * Math.abs(Math.sin(t / 900 + s[2]))})`;
+      sx.fillStyle = `rgba(255,255,255,${.25 + .5 * Math.abs(Math.sin(t / 900 + s[2]))})`;
       sx.fillRect(s[0] * W | 0, s[1] * H | 0, 1, 1);
     });
     sx.font = '7px monospace';
     const c = gold ? '255,210,122' : '63,208,138';
     cols.forEach((y, i) => {
       for (let k = 0; k < 8; k++) {
-        sx.fillStyle = `rgba(${c},${(8 - k) / 8 * 0.3})`;
+        sx.fillStyle = `rgba(${c},${(8 - k) / 8 * .3})`;
         sx.fillText(RG[(i * 7 + k + (y / 7 | 0)) % RG.length], i * 7, y - k * 7);
       }
-      cols[i] = y > H + 60 && Math.random() > 0.97 ? 0 : y + 2.5;
+      cols[i] = y > H + 60 && Math.random() > .97 ? 0 : y + 2.5;
     });
   }
 
@@ -397,9 +379,7 @@
       const o = document.getElementById('os');
       o.classList.remove('on');
       this.open = osOn = false;
-      setTimeout(() => {
-        if (!this.open) o.hidden = true;
-      }, 600);
+      setTimeout(() => { if (!this.open) o.hidden = true; }, 600);
     },
     secret(on) {
       gold = on;
@@ -410,7 +390,7 @@
         syncTasks();
       }
       drawIcons();
-      ['e1', 'e2'].forEach(i => document.getElementById(i).setAttribute('fill', on ? '#ffd27a' : '#ffb347'));
+      document.getElementById('os').classList.toggle('relic', on);
     }
   };
 
