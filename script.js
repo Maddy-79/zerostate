@@ -36,7 +36,7 @@ function stickerTex(){const W=512,H=340,c=document.createElement('canvas');c.wid
  x.fillStyle='#2b1d12';x.font='bold 96px VT323,monospace';x.fillText('|0⟩',262,150);x.font='50px VT323,monospace';x.fillText('up quark',262,214);x.fillText('spin ↑',262,262);x.font='36px VT323,monospace';x.fillText('zero state',262,316);
  for(let i=0;i<400;i++){x.fillStyle=`rgba(90,60,20,${Math.random()*.08})`;x.fillRect(Math.random()*W,Math.random()*H,3,3);}t.needsUpdate=true;}
  paint();document.fonts.load('50px VT323').then(paint);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
-function engraveTex(s){const c=document.createElement('canvas');c.width=704;c.height=132;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c),w=s.split('').join(' ');
+function engraveTex(s){const c=document.createElement('canvas');c.width=704;c.height=132;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c),w=s.split('').join(' ');
  function paint(){x.clearRect(0,0,704,132);x.font='bold 100px VT323,monospace';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff55';x.fillText(w,354,70);x.fillStyle='#0a0a0c';x.fillText(w,352,66);t.needsUpdate=true;}
  paint();document.fonts.load('100px VT323').then(paint);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
 function noteTex(){const W=512,H=384,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c);let sd=7;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
@@ -170,3 +170,4 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
   hintEl.style.opacity=titleEl.style.opacity=booting?0:1;
   fr^=1;if(fr)draw(t);if(!(booting&&bootT>1.6))R.render(S,C);}
 requestAnimationFrame(loop);
+

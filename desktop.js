@@ -100,7 +100,7 @@ addEventListener('pointermove',e=>{const r=qs.getBoundingClientRect(),dx=Math.ma
 const ck=document.getElementById('clock');(function t(){ck.textContent=new Date().toTimeString().slice(0,5);setTimeout(t,10000);})();
 // low-res sky: twinkling stars + a slow rain of alien and quantum glyphs, drawn at 1/3 size and scaled up for chunky pixels
 const sc=document.getElementById('stars'),sx=sc.getContext('2d'),RG=Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ψ01⟩⊗H');let W,H,cols=[],last=0;
-const st=[...Array(120)].map(()=>[Math.random(),Math.random()*.7,Math.random()*9]);
+const st=[];
 function sizeR(){W=sc.width=Math.ceil(innerWidth/3);H=sc.height=Math.ceil(innerHeight/3);cols=Array(Math.ceil(W/7)).fill(0).map(()=>Math.random()*H);}
 function tick(t){if(!osOn){raf=0;return;}raf=requestAnimationFrame(tick);if(t-last<80)return;last=t;sx.clearRect(0,0,W,H);
  st.forEach(s=>{sx.fillStyle=`rgba(255,255,255,${.25+.5*Math.abs(Math.sin(t/900+s[2]))})`;sx.fillRect(s[0]*W|0,s[1]*H|0,1,1);});
