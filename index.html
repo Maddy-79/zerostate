@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ketbox by Zero State</title>
-  <meta name="claude:search" content="Ketbox, a game-style start screen with ambient space sound and a small, slightly worn retro computer floating in a dark void among faint drifting alien glyphs. Its screen has a pixel face that watches the cursor, blinks and sometimes stares. Drag to spin it around, turn the knob to retune the screen, press the copper button to split the face into a superposition, find a hidden button on the back, and click the screen to boot into the desktop.">
+  <meta name="claude:search" content="Ketbox, a game-style start screen with ambient space sound and a small, slightly worn retro computer floating in a dark void among faint drifting alien glyphs. Its screen has a pixel face that watches the cursor, blinks and sometimes stares. Drag to spin it around, turn the knob to retune the screen, press the copper button to split the face into a superposition, find a hidden button on the back, and click the screen to boot into a pixel-tinged retro space desktop with a quantum circuit composer, measurement lab and Qlippy, a draggable qubit-orb assistant.">
   <link href="https://fonts.googleapis.com/css2?family=VT323&family=Major+Mono+Display&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="desktop.css">
 </head>
 <body>
+  <!-- Void / Start Screen -->
   <div id="glyphs" aria-hidden="true"></div>
   <canvas id="c" tabindex="0" aria-label="Floating retro computer. Drag to turn it. Click its screen to start."></canvas>
   <header id="title">
@@ -27,6 +29,35 @@
     <button>Put it back</button>
   </div>
 
+  <!-- Quantum Desktop -->
+  <div id="os" hidden>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div id="planet" aria-hidden="true"></div>
+    <div id="hill" aria-hidden="true"></div>
+    <nav id="icons" aria-label="Desktop"></nav>
+    <div id="q">
+      <div id="bub" role="status" aria-live="polite">
+        <b>Hi, I’m Qlippy!</b>Open the Circuit Composer to build your first quantum circuit.
+      </div>
+      <svg viewBox="0 0 64 76" role="img" aria-label="Qlippy, the assistant">
+        <line x1="32" y1="22" x2="32" y2="4" stroke="#f2b37c" stroke-width="3"/>
+        <path d="M26 10 32 2 38 10" fill="#f2b37c"/>
+        <circle cx="32" cy="46" r="26" fill="#1d5fd1" stroke="#9cc4ff" stroke-width="2"/>
+        <ellipse cx="32" cy="46" rx="26" ry="8" fill="none" stroke="#9cc4ff" stroke-dasharray="4 4"/>
+        <rect id="e1" x="20" y="36" width="7" height="12" rx="2" fill="#ffb347"/>
+        <rect id="e2" x="37" y="36" width="7" height="12" rx="2" fill="#ffb347"/>
+      </svg>
+    </div>
+    <div id="bar">
+      <button id="start">launch</button>
+      <div id="tasks"></div>
+      <button id="osoff" aria-label="Return to the void">⏻</button>
+      <div id="clock"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="desktop.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
