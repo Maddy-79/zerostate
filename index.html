@@ -33,7 +33,9 @@
     <div id="hill" aria-hidden="true"></div>
     <nav id="icons" aria-label="Desktop"></nav>
     <div id="q">
-      <div id="bub" role="status" aria-live="polite"><b class="h">Hi, I’m Qlippy!</b>Open the Circuit Composer to build your first quantum circuit.</div>
+      <div id="bub" role="status" aria-live="polite">
+        <b class="h">Hi, I’m Qlippy!</b>Open the Circuit Composer to build your first quantum circuit.
+      </div>
       <svg viewBox="0 0 64 80" role="img" aria-label="Qlippy, the assistant">
         <defs>
           <radialGradient id="qg" cx=".35" cy=".3">
@@ -46,7 +48,7 @@
             <stop offset="1" stop-color="#050805"/>
           </radialGradient>
           <clipPath id="c1"><ellipse cx="22" cy="44" rx="7" ry="8.5"/></clipPath>
-          <clipPath id="c2"><ellipse cx="42" cy="42.5" rx="6" ry="7.5"/></clipPath>
+          <clipPath id="c2"><ellipse cx="42" cy="44" rx="7" ry="8.5"/></clipPath>
           <clipPath id="c3"><ellipse cx="32" cy="46" rx="12" ry="8"/></clipPath>
         </defs>
         <g class="nice">
@@ -62,11 +64,11 @@
             <rect class="lid" x="14" y="35.5" width="16" height="17" fill="#1a4fb8"/>
           </g>
           <g clip-path="url(#c2)">
-            <ellipse cx="42" cy="42.5" rx="6" ry="7.5" fill="#f4efe4"/>
-            <circle id="e2" class="pup" cx="42" cy="43.5" r="2.5" fill="#16110c"/>
-            <rect class="lid" x="35" y="35" width="14" height="15" fill="#1a4fb8"/>
+            <ellipse cx="42" cy="44" rx="7" ry="8.5" fill="#f4efe4"/>
+            <circle id="e2" class="pup" cx="42" cy="45" r="2.8" fill="#16110c"/>
+            <rect class="lid" x="34" y="35.5" width="16" height="17" fill="#1a4fb8"/>
           </g>
-          <path d="M23 60 Q33 62.5 41 58.5" fill="none" stroke="#0a2a70" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M24 60 Q32 63.5 40 60" fill="none" stroke="#0a2a70" stroke-width="1.6" stroke-linecap="round"/>
         </g>
         <g class="alien">
           <path d="M32 24 22 4M32 24 32 2M32 24 42 4" stroke="#3fd08a" stroke-width="1.6"/>
@@ -88,7 +90,7 @@
     </div>
   </div>
 
-  <script src="desktop.js"></script>
+  <script src="os.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>

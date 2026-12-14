@@ -1,7 +1,30 @@
+const loadEl = document.getElementById('load');
+function showLoadError(msg) {
+  if (loadEl) {
+    loadEl.style.color = '#ff7b7b';
+    loadEl.style.padding = '0 24px';
+    loadEl.style.textAlign = 'center';
+    loadEl.textContent = msg;
+  }
+}
+
+window.addEventListener('error', e => showLoadError('Error: ' + (e.message || 'script failure')));
+window.addEventListener('unhandledrejection', e => showLoadError('Async error: ' + (e.reason?.message || e.reason || 'unknown')));
+
+if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined' || typeof THREE.RoomEnvironment === 'undefined') {
+  showLoadError('Three.js libraries failed to load (check network or tracking blocker).');
+  throw new Error('Three.js dependencies missing');
+}
+
+if (typeof GLB === 'undefined') {
+  showLoadError('model.js missing or failed to load.');
+  throw new Error('GLB model data missing');
+}
+
 // drifting glyphs
 const GL = Array.from('ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖌꖎᒲリ𝙹!¡ᑑ∷ᓭℸ⚍⍊∴⨅'),
-  gw = document.getElementById('glyphs'),
-  QS = ['ψ', 'ħ', '|0⟩', '|1⟩', '|+⟩', '⟨ψ|', '⊗', 'H', 'σₓ', '†', 'φ', '∑'];
+      gw = document.getElementById('glyphs'),
+      QS = ['ψ', 'ħ', '|0⟩', '|1⟩', '|+⟩', '⟨ψ|', '⊗', 'H', 'σₓ', '†', 'φ', '∑'];
 
 for (let i = 0; i < 28; i++) {
   const e = document.createElement('span');
@@ -11,15 +34,15 @@ for (let i = 0; i < 28; i++) {
 }
 
 const cv = document.getElementById('c'),
-  R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+      R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
 R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 R.outputEncoding = THREE.sRGBEncoding;
 R.toneMapping = THREE.ACESFilmicToneMapping;
 R.toneMappingExposure = 1.0;
 
 const S = new THREE.Scene(),
-  C = new THREE.PerspectiveCamera(30, 1, 0.01, 10),
-  CZ = 0.52;
+      C = new THREE.PerspectiveCamera(30, 1, 0.01, 10),
+      CZ = 0.52;
 C.position.set(0, 0.005, CZ);
 S.environment = new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
 
@@ -69,14 +92,14 @@ const pivot = new THREE.Group();
 S.add(pivot);
 
 let screen, knob, button, secret, stickerMesh,
-  unlocked = false,
-  mouse = { x: 0, y: 0 },
-  look = { x: 0, y: 0 },
-  yaw = 0, yawV = 0,
-  mode = 'normal', modeT = 0,
-  blink = 0, nextBlink = 2, nextStare = 9,
-  hover = null, booting = 0, bootT = 0,
-  kAng = 0, kTarget = 0, press = 0, sPress = 0, superT = 0;
+    unlocked = false,
+    mouse = { x: 0, y: 0 },
+    look = { x: 0, y: 0 },
+    yaw = 0, yawV = 0,
+    mode = 'normal', modeT = 0,
+    blink = 0, nextBlink = 2, nextStare = 9,
+    hover = null, booting = 0, bootT = 0,
+    kAng = 0, kTarget = 0, press = 0, sPress = 0, superT = 0;
 
 function centerMesh(m) {
   m.geometry.computeBoundingBox();
@@ -92,7 +115,6 @@ function stickerTex() {
   c.height = H;
   const x = c.getContext('2d');
   const t = new THREE.CanvasTexture(c);
-
   function paint() {
     x.clearRect(0, 0, W, H);
     x.fillStyle = '#f3e6bd';
@@ -103,35 +125,30 @@ function stickerTex() {
     x.lineTo(W, H);
     x.lineTo(0, H);
     x.fill();
-
     x.fillStyle = '#d4c18e';
     x.beginPath();
     x.moveTo(440, 0);
     x.lineTo(440, 72);
     x.lineTo(W, 72);
     x.fill();
-
     const cx = 130, cy = 180, r = 105;
     x.strokeStyle = '#2b1d12';
     x.lineWidth = 9;
     x.beginPath();
     x.arc(cx, cy, r, 0, 7);
     x.stroke();
-
     x.lineWidth = 5;
     x.setLineDash([14, 10]);
     x.beginPath();
     x.ellipse(cx, cy, r, r * .32, 0, 0, 7);
     x.stroke();
     x.setLineDash([]);
-
     x.strokeStyle = x.fillStyle = '#d4561e';
     x.lineWidth = 11;
     x.beginPath();
     x.moveTo(cx, cy);
     x.lineTo(cx, cy - r + 24);
     x.stroke();
-
     x.beginPath();
     x.moveTo(cx - 20, cy - r + 32);
     x.lineTo(cx, cy - r - 4);
@@ -140,7 +157,6 @@ function stickerTex() {
     x.beginPath();
     x.arc(cx, cy, 10, 0, 7);
     x.fill();
-
     x.fillStyle = '#2b1d12';
     x.font = 'bold 96px VT323,monospace';
     x.fillText('|0⟩', 262, 150);
@@ -149,14 +165,12 @@ function stickerTex() {
     x.fillText('spin ↑', 262, 262);
     x.font = '36px VT323,monospace';
     x.fillText('zero state', 262, 316);
-
     for (let i = 0; i < 400; i++) {
       x.fillStyle = `rgba(90,60,20,${Math.random() * .08})`;
       x.fillRect(Math.random() * W, Math.random() * H, 3, 3);
     }
     t.needsUpdate = true;
   }
-
   paint();
   document.fonts.load('50px VT323').then(paint);
   t.encoding = THREE.sRGBEncoding;
@@ -173,7 +187,9 @@ new THREE.GLTFLoader().parse(bin, '', g => {
     if (!o.isMesh) return;
     const m = o.material, n = m.name;
     m.envMapIntensity = ENV;
-    if (n === 'matte steel') { age(m, 0.5); }
+    if (n === 'matte steel') {
+      age(m, 0.5);
+    }
     if (n === 'polished copper') {
       button = o;
       centerMesh(o);
@@ -202,8 +218,8 @@ new THREE.GLTFLoader().parse(bin, '', g => {
   inner.updateMatrixWorld(true);
 
   const rc = new THREE.Raycaster(),
-    X = new THREE.Vector3(1, 0, 0),
-    L = (a, b, c) => inner.localToWorld(new THREE.Vector3(a, b, c));
+        X = new THREE.Vector3(1, 0, 0),
+        L = (a, b, c) => inner.localToWorld(new THREE.Vector3(a, b, c));
 
   // snap parts onto the real body surface so they follow its shape
   function stick(origin, dir, mesh, off, axis) {
@@ -221,7 +237,12 @@ new THREE.GLTFLoader().parse(bin, '', g => {
 
   for (const sx of [-1, 1]) {
     for (let i = 0; i < 6; i++) {
-      stick(L(sx * 0.2, 0.018 - i * 0.0065, 0.026), new THREE.Vector3(-sx, 0, 0), new THREE.Mesh(new THREE.BoxGeometry(0.0006, 0.0026, 0.024), dm), 0.0002);
+      stick(
+        L(sx * 0.2, 0.018 - i * 0.0065, 0.026),
+        new THREE.Vector3(-sx, 0, 0),
+        new THREE.Mesh(new THREE.BoxGeometry(0.0006, 0.0026, 0.024), dm),
+        0.0002
+      );
     }
   }
 
@@ -312,7 +333,6 @@ function draw(t) {
   g.addColorStop(1, '#0000');
   fx.fillStyle = g;
   fx.fillRect(0, 0, 256, 144);
-
   if (superT > 0) {
     const j = Math.sin(t * 40) * 6;
     face(c, -18 + j, 0, 0.5);
@@ -320,7 +340,6 @@ function draw(t) {
   } else {
     face(c, 0, 0, 1);
   }
-
   fx.fillStyle = 'rgba(0,0,0,.28)';
   for (let y = (t * 20 | 0) % 3; y < 144; y += 3) fx.fillRect(0, y, 256, 1);
   tex.needsUpdate = true;
@@ -400,9 +419,23 @@ function setCol() {
 function act(o) {
   if (!o || booting || peek.classList.contains('on')) return;
   if (o === stickerMesh) openSticker();
-  if (o === screen) { booting = 1; bootT = 0; mode = 'happy'; sfx('boot'); }
-  if (o === knob) { kTarget -= Math.PI / 2; setCol(); mode = 'happy'; modeT = 0.8; }
-  if (o === button) { press = 1; superT = 1.4; sfx('super'); }
+  if (o === screen) {
+    booting = 1;
+    bootT = 0;
+    mode = 'happy';
+    sfx('boot');
+  }
+  if (o === knob) {
+    kTarget -= Math.PI / 2;
+    setCol();
+    mode = 'happy';
+    modeT = 0.8;
+  }
+  if (o === button) {
+    press = 1;
+    superT = 1.4;
+    sfx('super');
+  }
   if (o === secret) {
     sPress = 1;
     sfx('secret');
@@ -423,12 +456,11 @@ window.KB_back = document.getElementById('back').onclick = () => {
 };
 
 const peek = document.getElementById('peek'),
-  hintEl = document.getElementById('hint'),
-  titleEl = document.getElementById('title'),
-  sndBtn = document.getElementById('snd');
+      hintEl = document.getElementById('hint'),
+      titleEl = document.getElementById('title'),
+      sndBtn = document.getElementById('snd');
 
 let AC, master, echo, muted = false;
-
 function startAudio() {
   if (AC || muted) return;
   AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -464,7 +496,6 @@ function startAudio() {
   const ns = AC.createBufferSource();
   ns.buffer = nb;
   ns.loop = true;
-
   const bp = AC.createBiquadFilter();
   bp.type = 'bandpass';
   bp.Q.value = 8;
@@ -523,19 +554,30 @@ function closeSticker() {
   cv.focus();
 }
 
-peek.onclick = e => { if (e.target.tagName !== 'IMG') closeSticker(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') closeSticker(); });
+peek.onclick = e => {
+  if (e.target.tagName !== 'IMG') closeSticker();
+};
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSticker();
+});
 
 function sfx(k) {
   if (k === 'tick') tone(1800, 0.08, 0.04, 'square');
   if (k === 'peel') tone(320, 0.08, 0.18, 'triangle', false, 180);
-  if (k === 'boot') { tone(110, 0.2, 1.4, 'sawtooth', false, 880); tone(220, 0.1, 1.4, 'sine', true, 1760); }
+  if (k === 'boot') {
+    tone(110, 0.2, 1.4, 'sawtooth', false, 880);
+    tone(220, 0.1, 1.4, 'sine', true, 1760);
+  }
   if (k === 'super') {
     tone(440, 0.12, 1.3, 'sine', true, 470);
     tone(440, 0.12, 1.3, 'sine', true, 415);
     setTimeout(() => tone(990, 0.15, 0.25, 'triangle', true), 1400);
   }
-  if (k === 'secret') { tone(55, 0.4, 2, 'sine', false, 40); tone(1320, 0.06, 2.5, 'sine', true, 1980); }
+  if (k === 'secret') {
+    tone(55, 0.4, 2, 'sine', false, 40);
+    tone(1320, 0.06, 2.5, 'sine', true, 1980);
+  }
 }
 
 sndBtn.onclick = () => {
@@ -583,7 +625,10 @@ function loop(now) {
   torch.position.lerp(tv, 1 - Math.exp(-dt / (idle > 3 ? 0.8 : 0.07)));
 
   nextBlink -= dt;
-  if (nextBlink < 0) { blink = 0.12; nextBlink = 2 + Math.random() * 4; }
+  if (nextBlink < 0) {
+    blink = 0.12;
+    nextBlink = 2 + Math.random() * 4;
+  }
   blink -= dt;
 
   if (modeT > 0) {
@@ -608,7 +653,11 @@ function loop(now) {
     }
   }
 
-  if (!down) { yawV *= 0.94; yaw += yawV; }
+  if (!down) {
+    yawV *= 0.94;
+    yaw += yawV;
+  }
+
   const f = reduce ? 0 : 1;
   pivot.position.y = Math.sin(t * 1.3) * 0.004 * f;
   pivot.rotation.y = Math.PI + yaw + look.x * 0.25 + Math.sin(t * 0.7) * 0.05 * f;
@@ -625,7 +674,9 @@ function loop(now) {
     button.position.z = button.userData.z0 + press * 0.0015;
   }
   sPress = Math.max(0, sPress - dt * 4);
-  if (secret.userData.p0) secret.position.copy(secret.userData.p0).addScaledVector(secret.userData.nrm, -sPress * 0.0012);
+  if (secret.userData.p0) {
+    secret.position.copy(secret.userData.p0).addScaledVector(secret.userData.nrm, -sPress * 0.0012);
+  }
 
   pivot.userData.glow.color.set(unlocked ? '#ffd27a' : COLS[col]);
   pivot.userData.glow.intensity = 0.22 + Math.sin(t * 3) * 0.04;
@@ -649,4 +700,5 @@ function loop(now) {
   if (fr) draw(t);
   if (!(booting && bootT > 1.6)) R.render(S, C);
 }
+
 requestAnimationFrame(loop);
