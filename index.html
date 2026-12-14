@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quantum Retro Computer</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="c" tabindex="0" aria-label="Floating retro computer. Click its screen to start."></canvas>
+  <div id="load">waking up…</div>
+  <p id="hint">Click the screen to start. Try the knob and the button too.</p>
+  <div id="boot" role="dialog" aria-label="Desktop">
+    <div>The quantum desktop loads here</div>
+    <button id="back">Back to the void</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
