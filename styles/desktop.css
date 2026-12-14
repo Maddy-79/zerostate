@@ -87,11 +87,10 @@ p.note{color:var(--mut);margin:0 0 8px;line-height:1.45}
 /* depth and realism */
 /* wallpapers */
 #planet,#hill{display:none}
-#wp1,#wp2{position:fixed;inset:0;background-size:cover;background-position:center bottom;pointer-events:none;transition:opacity 1.8s;will-change:opacity;contain:strict}
-#wp1{background-image:url("assets/wp1.jpg")}
-#wp2{display:none;opacity:0;background-image:url("assets/wp2.jpg")}
-#os.relic #wp2{display:block;opacity:1}
-#os.relic #wp1{opacity:0}
+#wp1,#wp2{position:fixed;inset:0;background-size:cover;background-position:center bottom;pointer-events:none;transition:opacity 1.8s}
+#wp1{background-image:url(../assets/wallpapers/wp1.jpg)}
+#wp2{opacity:0;background-image:url(../assets/wallpapers/wp2.jpg)}
+#os.relic #wp2{opacity:1}#os.relic #wp1{opacity:0}
 #os.relic .ico span{text-shadow:0 1px 3px #000,0 0 8px #000}
 
 #planet{box-shadow:inset -22px -16px 34px #000b,inset 8px 6px 18px #ffe3c466,0 0 40px #f2b37c44}
