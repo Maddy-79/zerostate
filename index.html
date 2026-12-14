@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Quantum Retro Computer</title>
+  <meta name="claude:search" content="A game-style start screen with a small, slightly worn retro computer floating in a dark void among faint drifting alien glyphs. Its screen has a pixel face that watches the cursor, blinks and sometimes stares. Drag to spin it around, turn the knob to retune the screen, press the copper button to split the face into a superposition, find a hidden button on the back, and click the screen to boot into the desktop.">
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="c" tabindex="0" aria-label="Floating retro computer. Click its screen to start."></canvas>
+  <div id="glyphs" aria-hidden="true"></div>
+  <canvas id="c" tabindex="0" aria-label="Floating retro computer. Drag to turn it. Click its screen to start."></canvas>
   <div id="load">waking up…</div>
-  <p id="hint">Click the screen to start. Try the knob and the button too.</p>
+  <p id="hint">Click the screen to start. Drag to look around it.</p>
   <div id="boot" role="dialog" aria-label="Desktop">
     <div>The quantum desktop loads here</div>
     <button id="back">Back to the void</button>

@@ -3,7 +3,6 @@
   --glow: #2a1838;
   --ink: #d6cfbf;
   --dim: #8a8095;
-  --copper: #f9b88e;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -34,10 +33,45 @@ body {
 }
 
 canvas#c {
+  position: fixed;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   outline: none;
+  touch-action: none;
+}
+
+#glyphs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#glyphs span {
+  position: absolute;
+  color: #b9a6ff;
+  animation: drift linear infinite alternate;
+  transition: opacity 2s, color 2s;
+  font-family: serif;
+}
+
+#glyphs.awake span {
+  color: #ffd27a;
+  opacity: 0.45 !important;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #glyphs span {
+    animation: none;
+  }
 }
 
 #hint {
