@@ -516,3 +516,15 @@ function loop(now) {
   if (!(booting && bootT > 1.6)) R.render(S, C);
 }
 requestAnimationFrame(loop);
+new THREE.GLTFLoader().load(
+  'Quantum_Retro_Computer_GLB.glb',
+  g => {
+    // ...keep existing scene setup code here...
+    document.getElementById('load').remove();
+  },
+  undefined,
+  err => {
+    console.error('GLB load failed:', err);
+    document.getElementById('load').textContent = 'failed to wake up (check console)';
+  }
+);
